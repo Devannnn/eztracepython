@@ -1,0 +1,1 @@
+/usr/bin/cc  -I/home/meryem/otf2-3.0.3/install/include -D_GNU_SOURCE   CMakeFiles/eztrace_avail.dir/eztrace_avail.c.o  -o eztrace_avail  -Wl,-rpath,/home/meryem/otf2-3.0.3/install/lib:/home/meryem/eztrace/src/eztrace-lib:/home/meryem/eztrace/src/core: /home/meryem/otf2-3.0.3/install/lib/libotf2.so eztrace-lib/libeztrace-lib.so core/libeztrace-core.so -ldl 

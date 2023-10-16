@@ -1,0 +1,74 @@
+#!/usr/bin/perl -w
+use strict;
+use warnings;
+
+#############################################################"
+
+package main;
+
+sub indent_file( $$ ) {
+    my $input_handle = shift;
+    my $output_handle = shift;
+
+    my $concatenate=0;
+    my $current_concatenation="";
+
+    while(<$input_handle>) {
+	my $currentLine = $_;
+
+	if($currentLine =~ m/^\s*subroutine.+\(/) {
+	    $concatenate=1;
+	    $current_concatenation="";
+	}
+	if($concatenate == 1) {
+	    $currentLine=~ s/\n//;
+	    $currentLine=~ s/^\s*>//;
+	    $currentLine=~ s/^\s*\$//;
+	    $currentLine=~ s/^\s+//g;
+
+	    $current_concatenation.=$currentLine;
+
+	    if($currentLine =~ m/\)/) {
+		# end of the subroutine prototype
+		$concatenate=0;
+		$currentLine=$current_concatenation."\n";
+	    }
+	}
+
+	if($concatenate==0) {
+	    printf $output_handle  "%s", $currentLine;
+	}
+    }
+
+}
+
+if(@ARGV < 1) {
+    printf STDERR "Usage: $0 input_file [output_file]\n";
+    exit 1;
+}
+
+my $output_file;
+my $input_file=$ARGV[0];
+my $input_handle;
+
+my $output_handle;
+
+if(@ARGV != 2) {
+    $output_handle=*STDOUT;
+} else {
+    $output_file=$ARGV[1];
+    open($output_handle, '>', $output_file)
+	or die "Couldn't open $output_file for writing!";
+}
+
+open($input_handle, '<', $input_file)
+    or die "Couldn't open $input_file for reading!";
+
+indent_file($input_handle, $output_handle);
+
+
+if(@ARGV == 2) {
+    close($output_handle);
+    printf "Output trace: %s\n", $output_file;
+}
+close($input_handle);
