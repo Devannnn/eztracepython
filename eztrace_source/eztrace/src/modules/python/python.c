@@ -59,12 +59,20 @@ int search_function(const char* name) {
   }
 }
 
-void eztrace_python_enter(struct frame* f) {
-  // TODO
+void eztrace_python_enter(struct Function* function) {
+  int function_id = search_function(function->name);
+  EZT_OTF2_EvtWriter_Enter(evt_writer,
+                           NULL,
+                           ezt_get_timestamp(),
+                           function_id);
 }
 
-void eztrace_python_leave(struct frame* f) {
-  // TODO
+void eztrace_python_leave(struct Function* function) {
+  int function_id = search_function(function->name);
+  EZT_OTF2_EvtWriter_Leave(evt_writer,
+                           NULL,
+                           ezt_get_timestamp(),
+                           function_id);
 }
 
 PPTRACE_START_INTERCEPT_FUNCTIONS(python)
