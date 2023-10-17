@@ -1,0 +1,11 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+includedir=@INSTALL_INCLUDEDIR@
+libdir=@INSTALL_LIBDIR@
+sharedlibdir=@INSTALL_LIBDIR@
+
+Name: eztrace
+Description: The EZTrace library
+Version: @CMAKE_PROJECT_VERSION@
+Cflags: -I@INSTALL_INCLUDEDIR@/ -I@OTF2_INCLUDE_PATH@/
+Libs: -L@INSTALL_LIBDIR@ -leztrace-lib -leztrace-core

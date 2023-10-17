@@ -69,8 +69,8 @@ option(EZTRACE_ENABLE_OMPT     "Enable OMPT module"     OFF)
 option(EZTRACE_ENABLE_PNETCDF "Enable PNetCDF module" OFF)
 option(EZTRACE_ENABLE_NETCDF "Enable NetCDF module" OFF)
 option(EZTRACE_ENABLE_IOTRACER "Enable IOtracer module" OFF)
-option(EZTRACE_ENABLE_PYTHON "Enable Python module" OFF)
 option(EZTRACE_ENABLE_COMPILER_INSTRUMENTATION "Enable compiler-based instrumentation" ON)
+option(EZTRACE_ENABLE_PYTHON "Enable Python module" OFF)
 
 SET(MPI_MODULE_NAME "mpi" CACHE STRING "Name of the MPI module")
 
@@ -154,6 +154,10 @@ endif()
 if (EZTRACE_ENABLE_OMPT)
   find_package (OpenMP REQUIRED)
   find_package (OMPT REQUIRED)
+endif()
+
+if (EZTRACE_ENABLE_PYTHON)
+  # nothing yet
 endif()
 
 #set(THREADS_PREFER_PTHREAD_GLAF ON)

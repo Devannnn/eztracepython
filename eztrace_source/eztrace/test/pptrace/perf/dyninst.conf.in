@@ -1,0 +1,5 @@
+# Copyright (C) CNRS, INRIA, Université Bordeaux 1, Télécom SudParis
+# See COPYING in top-level directory.
+
+DYNINST_LIB=@dyninst_lib@
+DYNINST_INC=@dyninst_inc@
