@@ -22,3 +22,7 @@ install(TARGETS eztrace-python
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
+
+# Install the Python script
+install(FILES tracing.py
+        DESTINATION ${CMAKE_INSTALL_BINDIR})
