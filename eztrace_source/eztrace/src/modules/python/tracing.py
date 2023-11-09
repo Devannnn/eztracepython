@@ -3,18 +3,34 @@
 
 import sys
 import ctypes
+import importlib
+import importlib.util
+
+# Vérifier si au moins un argument est passé
+if len(sys.argv) == 2:
+    python_file = sys.argv[1]
+else:
+    print("<Usage> tracing.py filename")
+    exit()
 
 # Call to the shared library
 c_print_lib = ctypes.CDLL('./c_function.so')
-# Definition of the function arguments
-c_print_lib.c_print.argtypes = [
-    ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p]
-# Definition of the return type
-c_print_lib.c_print.restype = ctypes.c_void_p
+# Definition of the function arguments and the return type for both functions
+c_print_lib.eztrace_python_enter.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p]
+c_print_lib.eztrace_python_enter.restype = ctypes.c_void_p
+c_print_lib.eztrace_python_leave.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p]
+c_print_lib.eztrace_python_leave.restype = ctypes.c_void_p 
 
+# Variable pour activer/désactiver la trace
+trace_enabled = True
 
-def trace_calls(frame, event, arg):
-    if event != 'call':
+# Definition of the tracer function
+def tracer(frame, event, arg):
+    global trace_enabled
+    if not trace_enabled:
+        return
+
+    if (event != 'call') and (event != 'return') :
         return
     co = frame.f_code
     func_name = co.co_name
@@ -27,24 +43,34 @@ def trace_calls(frame, event, arg):
     caller_line_no = caller.f_lineno
     caller_filename = caller.f_code.co_filename
 
-    # The next two lines allow to call a C function
-    c_print_lib.c_print(
-        func_name.encode('utf-8'),
-        ctypes.c_int(func_line_no),
-        func_filename.encode('utf-8'),
-        ctypes.c_int(caller_line_no),
-        caller_filename.encode('utf-8')
-    )
+    if func_filename == '<frozen importlib._bootstrap_external>' or func_filename == '<frozen importlib._bootstrap>':
+        return
+    if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
+        return
+
+    if (event == 'call'):
+        c_print_lib.eztrace_python_enter(
+            func_name.encode('utf-8'),
+            ctypes.c_int(func_line_no),
+            func_filename.encode('utf-8'),
+            ctypes.c_int(caller_line_no),
+            caller_filename.encode('utf-8'))
+    if (event == 'return'):
+        c_print_lib.eztrace_python_leave(
+            func_name.encode('utf-8'),
+            ctypes.c_int(func_line_no),
+            func_filename.encode('utf-8'),
+            ctypes.c_int(caller_line_no),
+            caller_filename.encode('utf-8'))
+    return tracer
 
 
-def b():
-    print('in b()')
+spec=importlib.util.spec_from_file_location("module_name", python_file)
+foo = importlib.util.module_from_spec(spec)
+sys.settrace(tracer)
+sys._getframe().f_trace = tracer
+spec.loader.exec_module(foo)
 
+# Désactiver la trace après l'exécution
+trace_enabled = False
 
-def a():
-    print('in a()')
-    b()
-
-
-sys.settrace(trace_calls)
-a()
