@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 # encoding: utf-8
-
 import sys
 import ctypes
 import importlib
@@ -11,11 +10,12 @@ if len(sys.argv) > 1 :
     python_file = sys.argv[1]
     sys.argv[1:] = sys.argv[2:]
 else:
-    print("<Usage> tracing.py filename")
+    print("<Usage> tracing.py filename arg1 arg2 ...")
     exit()
 
 # Call to the shared library
-c_print_lib = ctypes.CDLL('./c_function.so')
+relative_path_to_library = "./../lib/libeztrace-python.so"
+c_print_lib = ctypes.CDLL(relative_path_to_library)
 # Definition of the function arguments and the return type for both functions
 c_print_lib.eztrace_python_enter.argtypes = [ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p]
 c_print_lib.eztrace_python_enter.restype = ctypes.c_void_p
