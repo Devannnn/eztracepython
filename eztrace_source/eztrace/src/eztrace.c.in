@@ -82,6 +82,46 @@ static char* add_to_str(char* dest_str, const char* to_add) {
   return dest_str;
 }
 
+/* start python module tracing */
+int start_python(char** python_argv, int python_argc){
+
+  int len = strlen(EZTRACE_LIB_DIR);
+  char *bindir=malloc(sizeof(char)*(len+2));
+  if (bindir == NULL) {
+    perror("Memory allocation failed");
+    return EXIT_FAILURE;
+  }
+  snprintf(bindir, len+1, "%s", EZTRACE_LIB_DIR);
+  char *last_lib_suffix = strrchr(bindir, '/');
+  const char *bin_suffix = "/bin/";
+  strncpy(last_lib_suffix, bin_suffix, strlen(bin_suffix));
+
+  char *python_executable = "/usr/bin/python3";
+  char *python_trace_file = "tracing.py";
+  char *python_trace_path = malloc(strlen(bindir) + strlen(python_trace_file) + 1);
+  size_t python_size = strlen(bindir) + strlen(python_trace_file);
+  python_trace_path = strncpy(python_trace_path, bindir, python_size);
+  python_trace_path = strncat(python_trace_path, python_trace_file, strlen(python_trace_file));
+
+  char *script_args[python_argc + 2];
+  script_args[0] = python_trace_path;
+  for (int i = 0; i < python_argc; i++) {
+    script_args[i + 1] = python_argv[i];
+  }
+  script_args[python_argc + 1] = NULL;
+
+  /**
+  printf("python_trace_path = %s\n", python_trace_path);
+  printf("python_prog_name = %s\n", python_prog_name);
+  **/
+
+  if (execve(python_executable, script_args, NULL) == -1) {
+    perror("execve python");
+    exit(EXIT_FAILURE);
+  }
+  return EXIT_SUCCESS;
+}
+
 int main(int argc, char **argv) {
   int debug = 0;
   int i, j = 0;
@@ -161,6 +201,24 @@ int main(int argc, char **argv) {
     return EXIT_SUCCESS;
   }
 
+  // modules in ezt_trace
+  if (ezt_trace != NULL) {
+    char *module = strtok(ezt_trace, " ");
+    while (module != NULL && ++nb_modules) {
+      if (strncmp(module, "python", strlen(module)) == 0) {
+        int argc_python = argc - nb_opts - 1;
+        start_python(argv + nb_opts + 1, argc_python);
+        return EXIT_SUCCESS;
+      }
+      module = strtok(NULL, " ");
+    }
+    free(ezt_trace);
+    if(nb_modules == 0) {
+      unsetenv("EZTRACE_TRACE");
+      ezt_trace=NULL;
+    }
+  }  
+
   // init binary & catch all modules
   bin = pptrace_prepare_binary(prog_name);
   if (!bin) {
@@ -169,6 +227,7 @@ int main(int argc, char **argv) {
   }
 
   // modules in ezt_trace
+  ezt_trace = get_env_str("EZTRACE_TRACE", "");
   if (ezt_trace != NULL) {
     char *module = strtok(ezt_trace, " ");
     while (module != NULL && ++nb_modules)
