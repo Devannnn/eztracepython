@@ -1,10 +1,14 @@
-def b():
-    print('execution dans b()')
+import sys
+arg1 = sys.argv[1]
+arg2 = sys.argv[2]
+
+def b(arg):
+    print(f'execution dans b() with arg = {arg}')
     return 1
 
-def a():
-    print('execution dans a()')
-    b()
+def a(arg1,arg2):
+    print(f'execution dans a() with arg = {arg1}')
+    b(arg2)
     return 2
 
-a()
+a(arg1,arg2)

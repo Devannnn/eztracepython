@@ -5,10 +5,11 @@ import sys
 import ctypes
 import importlib
 import importlib.util
-
-# Vérifier si au moins un argument est passé
-if len(sys.argv) == 2:
+    
+# Verify args
+if len(sys.argv) > 1 :
     python_file = sys.argv[1]
+    sys.argv[1:] = sys.argv[2:]
 else:
     print("<Usage> tracing.py filename")
     exit()
