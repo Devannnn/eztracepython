@@ -1,1 +1,0 @@
-/usr/bin/cc -finstrument-functions -O0   CMakeFiles/foo.dir/foo.c.o  -o foo 
