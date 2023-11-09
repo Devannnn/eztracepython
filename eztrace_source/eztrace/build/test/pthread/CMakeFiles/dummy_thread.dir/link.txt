@@ -1,0 +1,1 @@
+/usr/bin/cc -pthread   CMakeFiles/dummy_thread.dir/dummy_thread.c.o  -o dummy_thread 

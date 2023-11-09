@@ -1,0 +1,20 @@
+#IncludeRegexLine: ^[ 	]*[#%][ 	]*(include|import)[ 	]*[<"]([^">]+)([">])
+
+#IncludeRegexScan: ^.*$
+
+#IncludeRegexComplain: ^$
+
+#IncludeRegexTransform: 
+
+/home/devan/Bureau/TSP/eztracepython/eztrace_source/eztrace/test/posixio/my_cat.c
+sys/time.h
+-
+stdio.h
+-
+stdlib.h
+-
+unistd.h
+-
+assert.h
+-
+
