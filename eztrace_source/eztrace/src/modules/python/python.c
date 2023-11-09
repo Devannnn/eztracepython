@@ -47,6 +47,7 @@ int search_function(const char* name) {
       return functions[i].id;
     }
   }
+
   // Name not found in the list, register
   if (nb_functions < MAX_FUNC) {
     nb_functions++;
@@ -59,16 +60,16 @@ int search_function(const char* name) {
   }
 }
 
-void eztrace_python_enter(struct Function* function) {
-  int function_id = search_function(function->name);
+void eztrace_python_enter(char* function_name) {
+  int function_id = search_function(function_name);
   EZT_OTF2_EvtWriter_Enter(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
                            function_id);
 }
 
-void eztrace_python_leave(struct Function* function) {
-  int function_id = search_function(function->name);
+void eztrace_python_leave(char* function_name) {
+  int function_id = search_function(function_name);
   EZT_OTF2_EvtWriter_Leave(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
