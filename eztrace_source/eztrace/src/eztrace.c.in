@@ -119,6 +119,9 @@ int start_python(char** python_argv, int python_argc){
     perror("execve python");
     exit(EXIT_FAILURE);
   }
+
+  free(bindir);
+  free(python_trace_path);
   return EXIT_SUCCESS;
 }
 
