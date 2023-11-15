@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright © CNRS, INRIA, Université Bordeaux 1, Télécom SudParis
+# Copyright ï¿½ CNRS, INRIA, Universitï¿½ Bordeaux 1, Tï¿½lï¿½com SudParis
 # See COPYING in top-level directory.
 
 debug=n
@@ -52,6 +52,7 @@ while getopts 't:o:l:fbdmepsvV' OPTION; do
 	export EZTRACE_TRACE_DIR=$output_path
 	;;
   l)
+  #typo?
 	eztrace_lib_path=$OPTARG
 	export EZTRACE_LIBRARY_PATH=$eztrace_library_path
 	;;

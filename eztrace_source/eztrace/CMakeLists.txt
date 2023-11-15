@@ -157,7 +157,16 @@ if (EZTRACE_ENABLE_OMPT)
 endif()
 
 if (EZTRACE_ENABLE_PYTHON)
-  # nothing yet
+  # Try to find python or python3
+  find_program(PYTHON_EXECUTABLE python)
+  if(NOT PYTHON_EXECUTABLE)
+      find_program(PYTHON_EXECUTABLE python3)
+  endif()
+  if(PYTHON_EXECUTABLE)
+      message("Found Python executable: ${PYTHON_EXECUTABLE}")
+  else()
+      message(FATAL_ERROR "Python not found. Please download it from https://www.python.org/downloads/ and install it.")
+  endif()
 endif()
 
 #set(THREADS_PREFER_PTHREAD_GLAF ON)
