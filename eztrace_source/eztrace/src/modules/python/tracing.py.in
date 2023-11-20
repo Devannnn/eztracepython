@@ -16,7 +16,6 @@ else:
 # Call to the shared library
 libdir = "@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@"
 python_c_path = libdir + "/libeztrace-python.so"
-print("python c library path = " + python_c_path)
 c_print_lib = ctypes.CDLL(python_c_path)
 # Definition of the function arguments and the return type for both functions
 c_print_lib.eztrace_python_enter.argtypes = [

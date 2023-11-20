@@ -204,8 +204,6 @@ set(INSTALL_PKGCONFIG_DIR "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
 
 # Subdirectory
 add_subdirectory (src)
-
-
 add_subdirectory (test/)
 
 include(PrintOpts)

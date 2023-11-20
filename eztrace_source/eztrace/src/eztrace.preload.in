@@ -152,7 +152,6 @@ elif [ x$padico = xy ]; then
     remove_new_file=no
     echo $files $new_prog_name $*
 elif [ $python_found == 1 ]; then
-    echo "python found, interpreter=${python_executable}"
     OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing.py" "$new_prog_name" "$@"
 else
     OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $new_prog_name $*

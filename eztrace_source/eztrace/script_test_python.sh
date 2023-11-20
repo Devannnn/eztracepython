@@ -11,7 +11,8 @@ if [ -d "./install" ]; then
   echo "Deleting ./install/"
   rm -r "./install"
 fi
-find . -type d -name '*_trace' -exec rm -r {} +
+
+rm -r "./python_testing/logs/*"
 echo "cleanup done..."
 
 # Building and Installing eztrace with python module
@@ -24,12 +25,10 @@ make install
 # Running eztrace_preload with python test file
 cd ..
 echo -e "\n"
-./install/bin/eztrace.preload -t python fake_file.py 0 1
+./install/bin/eztrace.preload -t python -o python_testing/logs ./python_testing/fake_file.py 0 1
 
 # Printing restults
-trace_folder=$(find . -type d -name '*_trace' -print -quit)
-if [ -n "$trace_folder" ]; then
-    # Your additional logic using $trace_folder
-    otf2-print "${trace_folder}/eztrace_log.otf2"
-    vite "${trace_folder}/eztrace_log.otf2"
+if [ -n "./python_testing/logs/eztrace_log.otf2" ]; then
+    otf2-print "python_testing/logs/eztrace_log.otf2"
+    vite "python_testing/logs/eztrace_log.otf2"
 fi
