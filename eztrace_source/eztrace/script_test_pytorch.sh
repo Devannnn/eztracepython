@@ -1,19 +1,7 @@
 #!/bin/bash
 
 # Cleaning up last install/test/results
-echo "Cleanup :"
-if [ -d "./build" ]; then
-  echo "Deleting ./build/"
-  rm -r "./build"
-fi
-
-if [ -d "./install" ]; then
-  echo "Deleting ./install/"
-  rm -r "./install"
-fi
-
-rm -r "./python_testing/logs/*"
-echo "cleanup done..."
+./cleanup.sh
 
 # Building and Installing eztrace with python module
 echo "Installing..."

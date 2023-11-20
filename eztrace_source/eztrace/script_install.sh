@@ -1,17 +1,7 @@
 #!/bin/bash
 
-echo "Cleanup :"
-if [ -d "./build" ]; then
-  echo "Deleting ./build/"
-  rm -r "./build"
-fi
+./cleanup.sh
 
-if [ -d "./install" ]; then
-  echo "Deleting ./install/"
-  rm -r "./install"
-fi
-
-echo "cleanup done..."
 echo "Installing..."
 mkdir build install
 cd build
