@@ -70,6 +70,15 @@ int search_function(const char* name) {
   return functions->id;
 }
 
+void free_list() {
+  struct Function* current = functions;
+  while (current != NULL) {
+    struct Function* next = current->next;
+    free(current);
+    current = next;
+  }
+}
+
 void eztrace_python_enter(char* function_name) {
   int function_id = search_function(function_name);
   EZT_OTF2_EvtWriter_Enter(evt_writer,
