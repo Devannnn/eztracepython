@@ -23,41 +23,51 @@ static volatile int _python_initialized = 0;
 #define CURRENT_MODULE python
 DECLARE_CURRENT_MODULE;
 
-#define MAX_FUNC 100
 #define NAME_SIZE 100
 
 struct frame {
   // TODO
 };
 
-// Function informations
+// Function linked list
 struct Function {
   int id;
   char name[NAME_SIZE];
+  struct Function* next;
 };
 
+// Head of the linked list
+struct Function* functions = NULL;
+
+// Function counter
 int nb_functions = 0;
-struct Function functions[MAX_FUNC];
 
-// Search for a function by name in the list
+void add_function(const char* name) {
+  struct Function* new_function = (struct Function*)malloc(sizeof(struct Function));
+  if (new_function == NULL) {
+    perror("Failed to allocate memory for a new function");
+    exit(EXIT_FAILURE);
+  }
+  strncpy(new_function->name, name, NAME_SIZE);
+  new_function->id = ezt_otf2_register_function(name);
+  new_function->next = functions;
+  functions = new_function;
+  nb_functions++;
+}
+
+// Search for a function by name in the linked list
 int search_function(const char* name) {
-  for (int i = 0; i < nb_functions && i < MAX_FUNC; i++) {
-    if (strcmp(functions[i].name, name) == 0) {
+  struct Function* current = functions;
+  while (current != NULL) {
+    if (strcmp(current->name, name) == 0) {
       // Found a match
-      return functions[i].id;
+      return current->id;
     }
+    current = current->next;
   }
-
   // Name not found in the list, register
-  if (nb_functions < MAX_FUNC) {
-    nb_functions++;
-    strncpy(functions[nb_functions - 1].name, name, NAME_SIZE);
-    functions[nb_functions - 1].id = ezt_otf2_register_function(name);
-    return functions[nb_functions - 1].id;
-  } else {
-    perror("No space left in function list");
-    return -1;
-  }
+  add_function(name);
+  return functions->id;
 }
 
 void eztrace_python_enter(char* function_name) {
