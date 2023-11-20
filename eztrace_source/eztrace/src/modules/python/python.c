@@ -77,6 +77,7 @@ void free_list() {
     free(current);
     current = next;
   }
+  nb_functions = 0;
 }
 
 void eztrace_python_enter(char* function_name) {
