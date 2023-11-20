@@ -85,6 +85,9 @@ bindir=@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_BINDIR@
 export @LD_LIBRARY_PATH_NAME@=$@LD_LIBRARY_PATH_NAME@:$libdir
 
 prog_name=$1
+python_found=0
+python_executable=@Python_EXECUTABLE@
+
 shift
 new_prog_name=$prog_name
 
@@ -103,6 +106,9 @@ if [ "x$EZTRACE_TRACE" != x ]; then
     do
         if [ -f ${dir}/libeztrace-${module}.@DYNLIB_EXT@ ]; then
   	    files="$files:${dir}/libeztrace-${module}.@DYNLIB_EXT@"
+        if [ "$module" == "python" ]; then 
+          python_found=1
+        fi
 	    nb_modules=$(($nb_modules + 1))
 	fi
     done
@@ -145,10 +151,12 @@ elif [ x$mpi = xy ]; then
 elif [ x$padico = xy ]; then
     remove_new_file=no
     echo $files $new_prog_name $*
+elif [ $python_found == 1 ]; then
+    echo "python found, interpreter=${python_executable}"
+    OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing.py" "$new_prog_name" "$@"
 else
     OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $new_prog_name $*
 fi
-
 if [ "x$remove_new_file" = "xyes" ]; then
    echo "removing $new_prog_name"
    rm $new_prog_name
