@@ -1,15 +1,6 @@
 # -*- coding: utf-8 -*-
 import torch
 import math
-import sys
-
-
-def trace_function(frame, event, arg):
-    if event == "call":
-        print(f"Calling {frame.f_code.co_name}")
-    elif event == "return":
-        print(f"Returning from {frame.f_code.co_name}")
-
 
 # Create Tensors to hold input and outputs.
 x = torch.linspace(-math.pi, math.pi, 2000)

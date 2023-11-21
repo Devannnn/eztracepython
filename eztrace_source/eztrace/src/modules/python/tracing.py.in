@@ -80,5 +80,5 @@ sys._getframe().f_trace = tracer
 spec.loader.exec_module(foo)
 
 # Disable tracing and clean C structures
-c_trace_lib.free_list()
 trace_enabled = False
+c_trace_lib.free_list()
