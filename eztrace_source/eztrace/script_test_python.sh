@@ -1,23 +1,22 @@
 #!/bin/bash
 
-echo "Cleanup :"
-if [ -d "./build" ]; then
-  echo "Deleting ./build/"
-  rm -r "./build"
-fi
+# Cleaning up last install/test/results
+./cleanup.sh
 
-if [ -d "./install" ]; then
-  echo "Deleting ./install/"
-  rm -r "./install"
-fi
-
-echo "cleanup done..."
+# Building and Installing eztrace with python module
 echo "Installing..."
 mkdir build install
 cd build
 cmake .. -DCMAKE_INSTALL_PREFIX=$PWD/../install -DEZTRACE_ENABLE_PYTHON=ON
 make install
+
+# Running eztrace_preload with python test file
 cd ..
 echo -e "\n"
-cp ./src/modules/python/fake_file.py ./install/bin/
-./install/bin/eztrace -t python install/bin/fake_file.py 0 1
+./install/bin/eztrace.preload -t python -o python_testing/logs ./python_testing/fake_file.py 0 1
+
+# Printing restults
+if [ -n "./python_testing/logs/eztrace_log.otf2" ]; then
+    otf2-print "python_testing/logs/eztrace_log.otf2"
+    vite "python_testing/logs/eztrace_log.otf2"
+fi

@@ -23,6 +23,9 @@ install(TARGETS eztrace-python
   INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
+# Configure the Python script
+configure_file(tracing.py.in tracing.py @ONLY)
+
 # Install the Python script
-install(FILES tracing.py
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing.py
         DESTINATION ${CMAKE_INSTALL_BINDIR})

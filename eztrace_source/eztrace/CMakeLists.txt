@@ -157,7 +157,11 @@ if (EZTRACE_ENABLE_OMPT)
 endif()
 
 if (EZTRACE_ENABLE_PYTHON)
-  # nothing yet
+  # Try to find python or python3
+  find_package(Python REQUIRED COMPONENTS Interpreter)
+  if(NOT Python_FOUND)
+      message(FATAL_ERROR "Python was not found. Please download it from https://www.python.org/downloads/ and install it.")
+  endif()
 endif()
 
 #set(THREADS_PREFER_PTHREAD_GLAF ON)
@@ -200,8 +204,6 @@ set(INSTALL_PKGCONFIG_DIR "${CMAKE_INSTALL_LIBDIR}/pkgconfig")
 
 # Subdirectory
 add_subdirectory (src)
-
-
 add_subdirectory (test/)
 
 include(PrintOpts)
