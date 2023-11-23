@@ -18,5 +18,6 @@ echo -e "\n"
 # Printing restults
 if [ -n "./python_testing/logs/eztrace_log.otf2" ]; then
     otf2-print "python_testing/logs/eztrace_log.otf2"
+    otf2-print "python_testing/logs/eztrace_log.otf2" > ./python_testing/logs/otf2_trace.txt
     vite "python_testing/logs/eztrace_log.otf2"
 fi
