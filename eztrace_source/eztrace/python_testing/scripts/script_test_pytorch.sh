@@ -1,5 +1,8 @@
 #!/bin/bash
 
+# Going to root
+cd ./../..
+
 # Cleaning up last install/test/results
 ./cleanup.sh
 
@@ -13,7 +16,7 @@ make install
 # Running eztrace_preload with python test file
 cd ..
 echo -e "\n"
-./install/bin/eztrace.preload -t python -o python_testing/logs ./python_testing/pytorch_nn.py
+./install/bin/eztrace.preload -t python -o python_testing/logs ./python_testing/python_files/pytorch_nn.py
 
 # Printing restults
 if [ -n "./python_testing/logs/eztrace_log.otf2" ]; then
