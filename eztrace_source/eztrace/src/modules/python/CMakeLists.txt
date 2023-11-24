@@ -29,3 +29,14 @@ configure_file(tracing.py.in tracing.py @ONLY)
 # Install the Python script
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing.py
         DESTINATION ${CMAKE_INSTALL_BINDIR})
+
+# Configure and install testing Python scripts 
+configure_file(tracing_test_filtering.py.in tracing_test_filtering.py @ONLY)
+configure_file(tracing_test_instrumentation.py.in tracing_test_instrumentation.py @ONLY)
+configure_file(tracing_test_tracing.py.in tracing_test_tracing.py @ONLY)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_filtering.py
+      DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_instrumentation.py
+      DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_tracing.py
+      DESTINATION ${CMAKE_INSTALL_BINDIR})
