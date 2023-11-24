@@ -14,7 +14,6 @@ def a(arg1, arg2):
     print(f'execution dans a() with arg = {arg1}')
     for i in range(NB_EXEC_INSIDE):
         b(arg2)
-        arg2 += 1
     return 2
 
 
