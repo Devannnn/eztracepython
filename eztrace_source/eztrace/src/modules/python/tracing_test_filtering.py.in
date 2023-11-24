@@ -49,11 +49,6 @@ def tracer(frame, event, arg):
     if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
         return
 
-    # TRACING
-    if (event == 'call'):
-        c_trace_lib.eztrace_python_enter(func_name.encode('utf-8'))
-    if (event == 'return'):
-        c_trace_lib.eztrace_python_leave(func_name.encode('utf-8'))
     return tracer
 
 # Import tested script as a module and executes it
