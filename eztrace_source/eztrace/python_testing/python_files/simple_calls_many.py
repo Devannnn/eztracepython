@@ -2,16 +2,20 @@ import sys
 arg1 = sys.argv[1]
 arg2 = sys.argv[2]
 NB_EXEC = 100000
-NB_EXEC_INSIDE = 10
+NB_EXEC_INSIDE = 50
+sum_a = 0
+sum_b = 0
 
 
 def b(arg):
-    print(f'execution dans b() with arg = {arg}')
+    global sum_b
+    sum_b += int(arg)
     return 1
 
 
 def a(arg1, arg2):
-    print(f'execution dans a() with arg = {arg1}')
+    global sum_a
+    sum_a += int(arg1)
     for i in range(NB_EXEC_INSIDE):
         b(arg2)
     return 2

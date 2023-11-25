@@ -1,6 +1,7 @@
 #!/bin/bash
 
 echo "Cleanup :"
+cd ./../../
 
 if [ -d "./build" ]; then
   echo "Deleting ./build/"
