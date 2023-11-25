@@ -1,5 +1,5 @@
 
-types=("PLAIN" "CALLING" "INSTRUMENTATION" "FILTERING" "TRACING" "VANILLA")
+types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "TRACING" "FULL")
 path="../logs/times/"
 
 echo -e "\e[1;42m\e[1;33m Results for simple_calls.py \e[0m"

@@ -17,6 +17,7 @@ else:
 libdir = "@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@"
 python_c_path = libdir + "/libeztrace-python.so"
 c_trace_lib = ctypes.CDLL(python_c_path)
+functions_counter = 0
 
 # Definition of the function arguments and the return type for both functions
 c_trace_lib.eztrace_python_enter.argtypes = [ctypes.c_char_p]
@@ -28,11 +29,14 @@ c_trace_lib.eztrace_python_leave.restype = ctypes.c_void_p
 trace_enabled = True
 
 # Define tracer function
+
+
 def tracer(frame, event, arg):
     # INSTRUMENTATION
     global trace_enabled
     if not trace_enabled:
         return
+    global functions_counter
 
     # FILTERING
     if (event != 'call') and (event != 'return'):
@@ -51,10 +55,11 @@ def tracer(frame, event, arg):
 
     # TRACING
     if (event == 'call'):
-        c_trace_lib.eztrace_python_enter(func_name.encode('utf-8'))
+        functions_counter += 1
     if (event == 'return'):
-        c_trace_lib.eztrace_python_leave(func_name.encode('utf-8'))
+        functions_counter += 1
     return tracer
+
 
 # Import tested script as a module and executes it
 spec = importlib.util.spec_from_file_location("module_name", python_file)

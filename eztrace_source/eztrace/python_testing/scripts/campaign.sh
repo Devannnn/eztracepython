@@ -11,7 +11,7 @@ echo -e "\e[1;44m  \e[1;33m ===                 STARTING TEST CAMPAIGN          
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
 
 # Executing the tested script directly
-export EZTRACEPYTHON_TESTING="PLAIN"
+export EZTRACEPYTHON_TESTING="PYTHON"
 echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
 { time python3 ./../python_files/simple_calls.py 0 1; } >/dev/null 2> "./../logs/times/${EZTRACEPYTHON_TESTING}simple_calls.txt"
 { time python3 ./../python_files/simple_calls_many.py 1 2; } >/dev/null 2> "./../logs/times/${EZTRACEPYTHON_TESTING}simple_calls_many.txt"
@@ -46,14 +46,14 @@ echo -e "\e[1;42m\e[1;33m Done \e[0m"
 
 # Vanilla program
 unset EZTRACEPYTHON_TESTING
-echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = VANILLA"
+echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = FULL"
 ./micro_benchmark.sh
 echo -e "\e[1;42m\e[1;33m Done \e[0m"
 
 end_time=$(date +%s.%N)
 elapsed_time=$(echo "$end_time - $start_time" | bc)
 echo -e "\nCampaign done in ${elapsed_time} seconds"
-echo "You can find you results under /logs/times"
+echo -e "You can find you results under /logs/times \n"
 
 ./display_results.sh
 
