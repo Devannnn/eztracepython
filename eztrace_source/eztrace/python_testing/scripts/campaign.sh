@@ -6,7 +6,9 @@ export USE_PYTORCH=0
 mkdir -p ./../logs/times
 
 start_time=$(date +%s.%N)
-echo -e "\n=========== STARTING TEST CAMPAIGN =========== \n"
+echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
+echo -e "\e[1;44m  \e[1;33m ===                 STARTING TEST CAMPAIGN                  === \e[0m "
+echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
 
 # Executing the tested script directly
 export EZTRACEPYTHON_TESTING="PLAIN"
@@ -16,41 +18,43 @@ echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_
 if [[ "$USE_PYTORCH" == 1 ]]; then
     { time python3 ./../python_files/pytorch_nn.py; } >/dev/null 2> "./../logs/times/${EZTRACEPYTHON_TESTING}pytorch_nn.txt"
 fi
-echo -e "Done \n"
+echo -e "\e[1;42m  \e[1;33m Done \e[0m"
 
 # Only calling the tested scripts from the tracing one
 export EZTRACEPYTHON_TESTING="CALLING"
 echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
 ./micro_benchmark.sh
-echo -e "Done \n"
+echo -e "\e[1;42m  \e[1;33m Done \e[0m"
 
 # Adding the tracer without intercepting
 export EZTRACEPYTHON_TESTING="INSTRUMENTATION"
 echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
 ./micro_benchmark.sh
-echo -e "Done \n"
+echo -e "\e[1;42m  \e[1;33m Done \e[0m"
 
 # Adding filters
 export EZTRACEPYTHON_TESTING="FILTERING"
 echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
 ./micro_benchmark.sh
-echo -e "Done \n"
+echo -e "\e[1;42m  \e[1;33m Done \e[0m"
 
 # Intercepting function enter/leave
 export EZTRACEPYTHON_TESTING="TRACING"
 echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
 ./micro_benchmark.sh
-echo -e "Done \n"
+echo -e "\e[1;42m  \e[1;33m Done \e[0m"
 
 # Vanilla program
 unset EZTRACEPYTHON_TESTING
 echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = VANILLA"
 ./micro_benchmark.sh
-echo -e "Done ! \n"
+echo -e "\e[1;42m  \e[1;33m Done \e[0m"
 
 end_time=$(date +%s.%N)
 elapsed_time=$(echo "$end_time - $start_time" | bc)
-echo -e "Campaign Done in ${elapsed_time} seconds"
+echo -e "\nCampaign done in ${elapsed_time} seconds"
 echo "You can find you results under /logs/times"
 
-echo -e "\n=========== STOP TEST CAMPAIGN ===========\n"
+echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
+echo -e "\e[1;44m  \e[1;33m ===                     STOP TEST CAMPAIGN                  === \e[0m "
+echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
