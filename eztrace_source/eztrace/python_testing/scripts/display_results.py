@@ -1,4 +1,4 @@
-# LIBRARIES
+# LIBRAIRIES
 import sys
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -10,19 +10,20 @@ else:
     print("Usage: display_results.py <data_file>")
     exit()
 
-# FETCH DATA
-df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'TIME'])
-
 # VARIABLES
-title = 'Temps d\'exécution des scripts'
-xlabel = 'Nom du script'
+title = 'Répartition du temps d\'exécution du programme'
 ylabel = 'Temps (s)'
 
+# FETCH DATA
+df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'TIME', 'DIFF'])
+df_diff = df[['SCRIPT', 'DIFF']]
+fig, ax = plt.subplots()
+df_diff.set_index('SCRIPT').T.plot(kind='bar', stacked=True, ax=ax)
+
 # DISPLAY
-plt.bar(df['SCRIPT'], df['TIME'], color='blue')
 plt.grid(axis='y', linestyle='--', alpha=0.3)
-plt.xlabel(xlabel)
 plt.ylabel(ylabel)
 plt.title(title)
-plt.ylim(0, max(df['TIME']) + max(df['TIME'])/4)
+handles, labels = ax.get_legend_handles_labels()
+ax.legend(handles[::-1], labels[::-1], title='Légende', loc='upper right')
 plt.show()
