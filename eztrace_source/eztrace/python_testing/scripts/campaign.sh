@@ -44,7 +44,7 @@ echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_
 ./micro_benchmark.sh
 echo -e "\e[1;42m\e[1;33m Done \e[0m"
 
-# Vanilla program
+# Full program with EzTrace
 unset EZTRACEPYTHON_TESTING
 echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = FULL"
 ./micro_benchmark.sh
