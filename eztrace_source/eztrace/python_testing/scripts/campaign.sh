@@ -59,13 +59,13 @@ datetime=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # DISPLAYING RESULTS FOR simple_calls.py
 input_file="simple_calls"
-output_file="../logs/$results_${input_file}_${datetime}.txt"
+output_file="../logs/times/$results_${input_file}_${datetime}.txt"
 ./extract_results.sh $input_file $output_file
 python3 display_results.py $output_file
 
 # DISPLAYING RESULTS FOR simple_calls_many.py
 input_file="simple_calls_many"
-output_file="../logs/$results_${input_file}_${datetime}.txt"
+output_file="../logs/times/$results_${input_file}_${datetime}.txt"
 ./extract_results.sh $input_file $output_file
 python3 display_results.py $output_file
 
