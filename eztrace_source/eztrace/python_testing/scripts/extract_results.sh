@@ -1,6 +1,6 @@
 types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "TRACING" "FULL")
 path="../logs/times/"
-output_file="results.txt"
+output_file=$1
 
 if [ -e "$output_file" ]; then
     rm "$output_file"
@@ -19,18 +19,20 @@ convert_to_seconds() {
 
 echo -e "\e[1;42m\e[1;33m Results for simple_calls.py \e[0m"
 echo "simple_calls.py" >> "$output_file"
-printf "%-20s %-10s\n" "SCRIPT" "RESULT" >> "$output_file"
+echo "SCRIPT RESULT" >> "$output_file"
 for type in "${types[@]}"; do
     file="${path}${type}simple_calls.txt"
     result=$(convert_to_seconds "$(grep "real" "$file" | awk '{print $2}')")
-    printf "%-20s %-10s\n" "$type" "${result}s" | tee -a "$output_file"
+    printf "%-20s %-10s\n" "$type" "${result}s" 
+    echo "$type $result" >> "$output_file"
 done
 
-echo -e "\e[1;42m\e[1;33m Results for simple_calls_many.py \e[0m"
-echo -e "\nsimple_calls_many.py" >> "$output_file"
-printf "%-20s %-10s\n" "SCRIPT" "RESULT" >> "$output_file"
-for type in "${types[@]}"; do
-    file="${path}${type}simple_calls_many.txt"
-    result=$(convert_to_seconds "$(grep "real" "$file" | awk '{print $2}')")
-    printf "%-20s %-10s\n" "$type" "${result}s" | tee -a "$output_file"
-done
+# echo -e "\e[1;42m\e[1;33m Results for simple_calls_many.py \e[0m"
+# echo -e "\nsimple_calls_many.py" >> "$output_file"
+# echo "SCRIPT RESULT" >> "$output_file"
+# for type in "${types[@]}"; do
+#     file="${path}${type}simple_calls_many.txt"
+#     result=$(convert_to_seconds "$(grep "real" "$file" | awk '{print $2}')")
+#     printf "%-20s %-10s\n" "$type" "${result}s"
+#     echo "$type $result" >> "$output_file"
+# done

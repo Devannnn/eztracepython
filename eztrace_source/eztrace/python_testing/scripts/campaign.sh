@@ -55,7 +55,11 @@ elapsed_time=$(echo "$end_time - $start_time" | bc)
 echo -e "\nCampaign done in ${elapsed_time} seconds"
 echo -e "You can find you results under /logs/times \n"
 
-./display_results.sh
+datetime=$(date +"%Y-%m-%d_%H:%M:%S")
+output_file="../logs/$results_{datetime}.txt"
+./extract_results.sh $output_file
+
+python3 display_results.py $output_file
 
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
 echo -e "\e[1;44m  \e[1;33m ===                     STOP TEST CAMPAIGN                  === \e[0m "
