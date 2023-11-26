@@ -56,9 +56,17 @@ echo -e "\nCampaign done in ${elapsed_time} seconds"
 echo -e "You can find you results under /logs/times \n"
 
 datetime=$(date +"%Y-%m-%d_%H:%M:%S")
-output_file="../logs/$results_{datetime}.txt"
-./extract_results.sh $output_file
 
+# DISPLAYING RESULTS FOR simple_calls.py
+input_file="simple_calls"
+output_file="../logs/$results_${input_file}_${datetime}.txt"
+./extract_results.sh $input_file $output_file
+python3 display_results.py $output_file
+
+# DISPLAYING RESULTS FOR simple_calls_many.py
+input_file="simple_calls_many"
+output_file="../logs/$results_${input_file}_${datetime}.txt"
+./extract_results.sh $input_file $output_file
 python3 display_results.py $output_file
 
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
