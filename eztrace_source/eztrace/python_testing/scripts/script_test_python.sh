@@ -14,6 +14,7 @@ cmake .. -DCMAKE_INSTALL_PREFIX=$PWD/../install -DEZTRACE_ENABLE_PYTHON=ON
 make install
 
 # Running eztrace_preload with python test file
+unset EZTRACEPYTHON_TESTING
 cd ..
 echo -e "\n"
 ./install/bin/eztrace.preload -t python -o python_testing/logs ./python_testing/python_files/simple_calls.py 0 1

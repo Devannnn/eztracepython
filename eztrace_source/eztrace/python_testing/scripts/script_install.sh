@@ -1,5 +1,8 @@
 #!/bin/bash
 
+script_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")")
+cd "$script_dir"
+
 ./cleanup.sh
 
 echo "Installing..."
