@@ -9,8 +9,7 @@ import importlib.util
 if len(sys.argv) > 1:
     python_file = sys.argv[1]
     functions_file = sys.argv[2]
-    sys.argv[2:] = sys.argv[3:]
-
+    sys.argv[1:] = sys.argv[3:]
 else:
     print("<Usage> tracing.py script functions_file arg1 arg2 ...")
     exit()
