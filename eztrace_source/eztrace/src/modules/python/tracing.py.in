@@ -36,10 +36,9 @@ def filtering(frame,event):
     if func_name == 'write':
         return None
     func_filename = co.co_filename
-    caller = frame.f_back
-    caller_filename = caller.f_code.co_filename
     if func_filename == '<frozen importlib._bootstrap_external>' or func_filename == '<frozen importlib._bootstrap>':
         return None
+    caller_filename = frame.f_back.f_code.co_filename
     if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
         return None
     return func_name
