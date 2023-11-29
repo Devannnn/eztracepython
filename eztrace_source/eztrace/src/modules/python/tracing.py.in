@@ -23,43 +23,46 @@ c_trace_lib.eztrace_python_enter.argtypes = [ctypes.c_char_p]
 c_trace_lib.eztrace_python_enter.restype = ctypes.c_void_p
 c_trace_lib.eztrace_python_leave.argtypes = [ctypes.c_char_p]
 c_trace_lib.eztrace_python_leave.restype = ctypes.c_void_p
-c_trace_lib.free_list.restype = ctypes.c_void_p
 
 # Activates tracing
 trace_enabled = True
 
-# Define tracer function
-
-
-def tracer(frame, event, arg):
-    global trace_enabled
-    if not trace_enabled:
-        return
+# Define filtering function
+def filtering(frame,event):
     if (event != 'call') and (event != 'return'):
-        return
+        return None
     co = frame.f_code
     func_name = co.co_name
     if func_name == 'write':
-        # Ignore write() calls from print statements
-        return
+        return None
     func_filename = co.co_filename
     caller = frame.f_back
     caller_filename = caller.f_code.co_filename
-
-    # Filters importlib calls
     if func_filename == '<frozen importlib._bootstrap_external>' or func_filename == '<frozen importlib._bootstrap>':
-        return
+        return None
     if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
+        return None
+    return func_name
+
+# Define tracer function
+def tracer(frame, event, arg):
+
+    # INSTRUMENTATION
+    global trace_enabled
+    if not trace_enabled:
         return
 
-    if (event == 'call'):
-        c_trace_lib.eztrace_python_enter(
-            func_name.encode('utf-8'))
-    if (event == 'return'):
-        c_trace_lib.eztrace_python_leave(
-            func_name.encode('utf-8'))
-    return tracer
+    # FILTERING
+    func_name = filtering(frame,event)
+    if func_name is None:
+        return
 
+    # TRACING
+    if (event == 'call'):
+        c_trace_lib.eztrace_python_enter(func_name.encode('utf-8'))
+    if (event == 'return'):
+        c_trace_lib.eztrace_python_leave(func_name.encode('utf-8'))
+    return tracer
 
 # Import tested script as a module and executes it
 spec = importlib.util.spec_from_file_location("module_name", python_file)

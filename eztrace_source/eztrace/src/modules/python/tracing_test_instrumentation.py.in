@@ -29,6 +29,7 @@ trace_enabled = True
 
 # Define tracer function
 def tracer(frame, event, arg):
+    
     # INSTRUMENTATION
     global trace_enabled
     if not trace_enabled:
