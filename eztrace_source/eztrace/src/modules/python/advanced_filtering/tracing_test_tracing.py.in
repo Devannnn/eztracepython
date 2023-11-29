@@ -52,7 +52,7 @@ def filtering(frame,event):
         return None
     if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
         return None
-    if func_filename not in functions_to_trace:
+    if func_name not in functions_to_trace:
         return None
     return func_name
 
