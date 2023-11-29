@@ -1,12 +1,19 @@
+# VARIABLES
 types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "TRACING" "FULL")
 path="../logs/times/"
+
+# ARGUMENTS
+if [ $# -ne 2 ]; then
+    echo "Usage: $0 input_file output_file"
+    exit 1
+fi
 input_file=$1
 output_file=$2
-
 if [ -e "$output_file" ]; then
     rm "$output_file"
 fi
 
+# EXTRACT RESULTS
 convert_to_seconds() {
     local duration=$1
     local minutes=$(echo "$duration" | cut -dm -f1)
@@ -30,3 +37,5 @@ for type in "${types[@]}"; do
     echo "$type $result $diff" >> "$output_file"
     previous=$result
 done
+
+exit 0
