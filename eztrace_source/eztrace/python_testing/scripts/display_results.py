@@ -16,17 +16,17 @@ xlabel = 'Nom du script'
 ylabel = 'Temps (s)'
 
 # FETCH DATA
-df = pd.read_csv(data_file, sep='\s+', skiprows=1, names=['SCRIPT', 'TIME', 'DIFF'])
-df_diff = df[['SCRIPT', 'DIFF']]
+df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'RESULT'])
+df_diff = df[['SCRIPT', 'RESULT']]
 
 # DISPLAY
 colors = ['red', 'green', 'blue', 'orange', 'purple']
 for i in range(len(df['SCRIPT'])):
-    plt.bar(df['SCRIPT'][i], df['TIME'][i], color=colors[i])
+    plt.bar(df['SCRIPT'][i], df['RESULT'][i], color=colors[i])
 plt.grid(axis='y', linestyle='--', alpha=0.3)
 plt.xlabel(xlabel)
 plt.ylabel(ylabel)
 plt.title(title)
-plt.ylim(0, max(df['TIME']) + max(df['TIME'])/4)
+plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/4)
 plt.show()
 
