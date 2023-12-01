@@ -14,7 +14,7 @@ if len(sys.argv) > 1:
     while index < len(sys.argv):
         arg = sys.argv[index]
         if arg == "-pyf":
-            function_files = sys.argv[index + 1]
+            functions_file = sys.argv[index + 1]
             index += 2  # Skip the next argument (-pyf value)
         elif arg == "-pys":
             use_source_only = True
@@ -29,6 +29,7 @@ else:
 libdir = "@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@"
 python_c_path = libdir + "/libeztrace-python.so"
 c_trace_lib = ctypes.CDLL(python_c_path)
+source_module_name = f"eztracepython_{python_file.split('/')[-1]}"
 
 # Definition of the function arguments and the return type for both functions
 c_trace_lib.eztrace_python_enter.argtypes = [ctypes.c_char_p]
@@ -39,8 +40,6 @@ c_trace_lib.eztrace_python_leave.restype = ctypes.c_void_p
 # Activates tracing
 trace_enabled = True
 
-# Define filtering functions
-
 
 def get_function_to_filter(functions_file):
     if functions_file is not None:
@@ -50,29 +49,45 @@ def get_function_to_filter(functions_file):
     return None
 
 
+# get function list in cas of
 functions_to_trace = get_function_to_filter(functions_file)
 
 
 def filtering(frame, event):
     global functions_to_trace
+    global source_module_name
+
+    # events filter
     if (event != 'call') and (event != 'return'):
         return None
+
     co = frame.f_code
     func_name = co.co_name
-    if func_name == 'write':
-        return None
     func_filename = co.co_filename
-    if (use_source_only == True and func_filename != python_file):
-        return None
     caller = frame.f_back
     caller_filename = caller.f_code.co_filename
+    module_name = frame.f_globals['__name__']
+
+    # write filter
+    if func_name == 'write':
+        return None
+
+    # -pys filter
+    if (use_source_only == True and module_name != source_module_name):
+        return None
+
+    # importlib filter
     if func_filename == '<frozen importlib._bootstrap_external>' or func_filename == '<frozen importlib._bootstrap>':
         return None
     if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
         return None
+
+    # -pyf filter
     if functions_file is not None:
         if func_name not in functions_to_trace:
             return None
+
+    # return if not filtered
     return func_name
 
 # Define tracer function
@@ -99,7 +114,7 @@ def tracer(frame, event, arg):
 
 
 # Import tested script as a module and executes it
-spec = importlib.util.spec_from_file_location("module_name", python_file)
+spec = importlib.util.spec_from_file_location(source_module_name, python_file)
 foo = importlib.util.module_from_spec(spec)
 sys.settrace(tracer)
 sys._getframe().f_trace = tracer
