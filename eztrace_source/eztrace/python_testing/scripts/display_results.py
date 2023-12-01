@@ -20,7 +20,7 @@ df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'RESULT'])
 df_diff = df[['SCRIPT', 'RESULT']]
 
 # DISPLAY
-colors = ['red', 'green', 'blue', 'orange', 'purple']
+colors = ['red', 'green', 'blue', 'orange', 'purple', 'gray']
 for i in range(len(df['SCRIPT'])):
     plt.bar(df['SCRIPT'][i], df['RESULT'][i], color=colors[i])
 plt.grid(axis='y', linestyle='--', alpha=0.3)
