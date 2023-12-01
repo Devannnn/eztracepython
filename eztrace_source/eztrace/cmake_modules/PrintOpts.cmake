@@ -28,6 +28,7 @@ set(dep_message "${dep_message}\n"
   "  PNetCDF module  : ${EZTRACE_ENABLE_PNETCDF}\n"
   "  NetCDF module   : ${EZTRACE_ENABLE_NETCDF}\n"
   "  IOtracer module : ${EZTRACE_ENABLE_IOTRACER}\n"
-  "  compiler- instrumentation : ${EZTRACE_ENABLE_COMPILER_INSTRUMENTATION}\n")
+  "  compiler- instrumentation : ${EZTRACE_ENABLE_COMPILER_INSTRUMENTATION}\n"
+  "  Python module : ${EZTRACE_ENABLE_PYTHON}\n")
 
 message(${dep_message})
