@@ -11,17 +11,6 @@ echo -e "\e[1;44m  \e[1;33m ====================================================
 echo -e "\e[1;44m  \e[1;33m ===                 STARTING TEST CAMPAIGN                  === \e[0m "
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
 
-# Executing the tested script directly
-export EZTRACEPYTHON_TESTING="PYTHON"
-echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
-{ time python3 ./../python_files/simple_calls.py 0 1; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls.txt"
-{ time python3 ./../python_files/simple_calls_many.py 1 2; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls_many.txt"
-if [[ "$USE_PYTORCH" == 1 ]]; then
-    { time python3 ./../python_files/pytorch_nn.py; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_pytorch_nn.txt"
-fi
-echo -e "\e[1;42m\e[1;33m Done \e[0m"
-
-
 execute_benchmark() {
     local MODE=$1
     export EZTRACEPYTHON_TESTING=$MODE
@@ -30,6 +19,8 @@ execute_benchmark() {
     echo -e "\e[1;42m\e[1;33m Done \e[0m"
 }
 
+# Only calling the python script
+execute_benchmark "PYTHON"
 
 # Only calling the tested scripts from the tracing one
 execute_benchmark "CALLING"
