@@ -8,9 +8,14 @@ import importlib.util
 # Verify args
 if len(sys.argv) > 1:
     python_file = sys.argv[1]
-    sys.argv[1:] = sys.argv[2:]
+    functions_file = None
+    if sys.argv[2] == '-f':
+        functions_file = sys.argv[3]
+        sys.argv[1:] = sys.argv[4:]
+    else:
+        sys.argv[1:] = sys.argv[2:] 
 else:
-    print("<Usage> tracing.py filename arg1 arg2 ...")
+    print("<Usage> tracing.py python_file -f functions_file arg1 arg2 ...")
     exit()
 
 # Call to the shared library

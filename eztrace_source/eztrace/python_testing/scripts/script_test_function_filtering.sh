@@ -7,4 +7,4 @@ cd "$script_dir"
 
 export EZTRACEPYTHON_TESTING=FILTERING_BY_FUNCTIONS
 
-./../../install/bin/eztrace.preload -t python -o ./../logs/${EZTRACEPYTHON_TESTING}/simple_calls_many "./../python_files/simple_calls_many.py" "function_filter.txt" 0 1;
+./../../install/bin/eztrace.preload -t python -o ./../logs/${EZTRACEPYTHON_TESTING}/simple_calls_many -s "./../python_files/simple_calls_many.py" -f "function_filter.txt" 0 1;

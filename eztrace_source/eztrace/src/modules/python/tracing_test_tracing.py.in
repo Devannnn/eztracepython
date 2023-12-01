@@ -8,9 +8,14 @@ import importlib.util
 # Verify args
 if len(sys.argv) > 1:
     python_file = sys.argv[1]
-    sys.argv[1:] = sys.argv[2:]
+    functions_file = None
+    if sys.argv[2] == '-f':
+        functions_file = sys.argv[3]
+        sys.argv[1:] = sys.argv[4:]
+    else:
+        sys.argv[1:] = sys.argv[2:] 
 else:
-    print("<Usage> tracing.py filename arg1 arg2 ...")
+    print("<Usage> tracing.py python_file -f functions_file arg1 arg2 ...")
     exit()
 
 # Call to the shared library
@@ -28,8 +33,18 @@ c_trace_lib.eztrace_python_leave.restype = ctypes.c_void_p
 # Activates tracing
 trace_enabled = True
 
-# Define filtering function
+# Define filtering functions
+def get_function_to_filter(functions_file):
+    if functions_file is not None:
+        with open(functions_file, 'r') as file:
+            content = file.read()
+            return content
+    return None
+
+functions_to_trace = get_function_to_filter(functions_file)
+
 def filtering(frame,event):
+    global functions_to_trace
     if (event != 'call') and (event != 'return'):
         return None
     co = frame.f_code
@@ -43,6 +58,9 @@ def filtering(frame,event):
         return None
     if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
         return None
+    if functions_file is not None:
+        if func_name not in functions_to_trace:
+            return None
     return func_name
 
 # Define tracer function
@@ -65,7 +83,6 @@ def tracer(frame, event, arg):
     if (event == 'return'):
         functions_counter += 1
     return tracer
-
 
 # Import tested script as a module and executes it
 spec = importlib.util.spec_from_file_location("module_name", python_file)
