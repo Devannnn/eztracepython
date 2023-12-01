@@ -23,10 +23,12 @@ df_diff = df[['SCRIPT', 'RESULT']]
 colors = ['red', 'green', 'blue', 'orange', 'purple', 'gray']
 for i in range(len(df['SCRIPT'])):
     plt.bar(df['SCRIPT'][i], df['RESULT'][i], color=colors[i])
+    plt.text(df['SCRIPT'][i], df['RESULT'][i] + 1,
+             f"{df['RESULT'][i]} s", ha='center', va='bottom')
+
 plt.grid(axis='y', linestyle='--', alpha=0.3)
 plt.xlabel(xlabel)
 plt.ylabel(ylabel)
 plt.title(title)
 plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/4)
 plt.show()
-
