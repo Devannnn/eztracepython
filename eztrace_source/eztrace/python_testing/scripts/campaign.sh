@@ -40,9 +40,6 @@ execute_benchmark "INSTRUMENTATION"
 # Adding filters
 execute_benchmark "FILTERING"
 
-# Intercepting function enter/leave
-execute_benchmark "TRACING"
-
 # Full program with EzTrace
 unset EZTRACEPYTHON_TESTING
 echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = FULL"
