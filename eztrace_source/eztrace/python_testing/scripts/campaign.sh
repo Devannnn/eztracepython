@@ -20,29 +20,27 @@ if [[ "$USE_PYTORCH" == 1 ]]; then
 fi
 echo -e "\e[1;42m\e[1;33m Done \e[0m"
 
+
+execute_benchmark() {
+    local MODE=$1
+    export EZTRACEPYTHON_TESTING=$MODE
+    echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
+    ./micro_benchmark.sh
+    echo -e "\e[1;42m\e[1;33m Done \e[0m"
+}
+
+
 # Only calling the tested scripts from the tracing one
-export EZTRACEPYTHON_TESTING="CALLING"
-echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
-./micro_benchmark.sh
-echo -e "\e[1;42m\e[1;33m Done \e[0m"
+execute_benchmark "CALLING"
 
 # Adding the tracer without intercepting
-export EZTRACEPYTHON_TESTING="INSTRUMENTATION"
-echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
-./micro_benchmark.sh
-echo -e "\e[1;42m\e[1;33m Done \e[0m"
+execute_benchmark "INSTRUMENTATION"
 
 # Adding filters
-export EZTRACEPYTHON_TESTING="FILTERING"
-echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
-./micro_benchmark.sh
-echo -e "\e[1;42m\e[1;33m Done \e[0m"
+execute_benchmark "FILTERING"
 
 # Intercepting function enter/leave
-export EZTRACEPYTHON_TESTING="TRACING"
-echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
-./micro_benchmark.sh
-echo -e "\e[1;42m\e[1;33m Done \e[0m"
+execute_benchmark "TRACING"
 
 # Full program with EzTrace
 unset EZTRACEPYTHON_TESTING
