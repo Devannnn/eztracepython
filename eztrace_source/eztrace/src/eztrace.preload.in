@@ -33,7 +33,7 @@ while getopts 't:o:l:fbdmepsvV' OPTION; do
   case $OPTION in
   d)
 	debug=y
-       	;;
+  ;;
   e)
 	show_env=y
 	;;
@@ -59,15 +59,15 @@ while getopts 't:o:l:fbdmepsvV' OPTION; do
 	export EZTRACE_FLUSH=1
 	;;
   s)
-        export EZTRACE_SIGNAL_HANDLER=1
+  export EZTRACE_SIGNAL_HANDLER=1
 	;;
   v)
-        export EZTRACE_DEBUG=5
-        ;;
+  export EZTRACE_DEBUG=5
+  ;;
   V)
-        echo "eztrace.preload: version $@CMAKE_PROJECT_VERSION@"
+  echo "eztrace.preload: version $@CMAKE_PROJECT_VERSION@"
 	exit 0
-        ;;
+  ;;
   ?)	usage
 	exit 2
 	;;
