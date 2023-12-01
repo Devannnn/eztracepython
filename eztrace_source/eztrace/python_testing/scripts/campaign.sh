@@ -41,19 +41,14 @@ execute_benchmark "INSTRUMENTATION"
 execute_benchmark "FILTERING"
 
 # Full program with EzTrace
-unset EZTRACEPYTHON_TESTING
-echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = FULL"
-./micro_benchmark.sh
-echo -e "\e[1;42m\e[1;33m Done \e[0m"
+execute_benchmark "FULL"
 
 # Unset after done
 unset EZTRACEPYTHON_TESTING
-
 end_time=$(date +%s.%N)
 elapsed_time=$(echo "$end_time - $start_time" | bc)
 echo -e "\nCampaign done in ${elapsed_time} seconds"
 echo -e "You can find you results under /logs/times_trace \n"
-
 datetime=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # DISPLAYING RESULTS FOR simple_calls.py

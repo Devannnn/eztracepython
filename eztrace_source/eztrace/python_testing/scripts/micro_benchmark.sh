@@ -11,10 +11,6 @@ if [ ! -d "./../logs/times_trace" ]; then
     mkdir "./../logs/times_trace"
 fi
 
-if [ ! -n "${EZTRACEPYTHON_TESTING}" ]; then
-    EZTRACEPYTHON_TESTING=FULL
-fi
-
 { time ./../../install/bin/eztrace.preload -t python -o ./../logs/oft2_trace/${EZTRACEPYTHON_TESTING}_simple_calls ./../python_files/simple_calls.py 0 1; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls.txt"
 { time ./../../install/bin/eztrace.preload -t python -o ./../logs/oft2_trace/${EZTRACEPYTHON_TESTING}_simple_calls_many ./../python_files/simple_calls_many.py 1 2; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls_many.txt"
 
