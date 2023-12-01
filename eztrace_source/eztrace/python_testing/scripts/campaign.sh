@@ -3,7 +3,8 @@ export USE_PYTORCH=0
 
 # Clean install
 ./script_install.sh > /dev/null
-mkdir -p ./../logs/times
+mkdir -p ./../logs/times_trace
+mkdir -p ./../logs/recap_trace
 
 start_time=$(date +%s.%N)
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
@@ -13,10 +14,10 @@ echo -e "\e[1;44m  \e[1;33m ====================================================
 # Executing the tested script directly
 export EZTRACEPYTHON_TESTING="PYTHON"
 echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
-{ time python3 ./../python_files/simple_calls.py 0 1; } >/dev/null 2> "./../logs/times/${EZTRACEPYTHON_TESTING}simple_calls.txt"
-{ time python3 ./../python_files/simple_calls_many.py 1 2; } >/dev/null 2> "./../logs/times/${EZTRACEPYTHON_TESTING}simple_calls_many.txt"
+{ time python3 ./../python_files/simple_calls.py 0 1; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls.txt"
+{ time python3 ./../python_files/simple_calls_many.py 1 2; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls_many.txt"
 if [[ "$USE_PYTORCH" == 1 ]]; then
-    { time python3 ./../python_files/pytorch_nn.py; } >/dev/null 2> "./../logs/times/${EZTRACEPYTHON_TESTING}pytorch_nn.txt"
+    { time python3 ./../python_files/pytorch_nn.py; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_pytorch_nn.txt"
 fi
 echo -e "\e[1;42m\e[1;33m Done \e[0m"
 
@@ -54,20 +55,20 @@ unset EZTRACEPYTHON_TESTING
 end_time=$(date +%s.%N)
 elapsed_time=$(echo "$end_time - $start_time" | bc)
 echo -e "\nCampaign done in ${elapsed_time} seconds"
-echo -e "You can find you results under /logs/times \n"
+echo -e "You can find you results under /logs/times_trace \n"
 
 datetime=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # DISPLAYING RESULTS FOR simple_calls.py
-input_file="simple_calls"
-output_file="../logs/times/$results_${input_file}_${datetime}.txt"
-./extract_results.sh $input_file $output_file
+script_name="simple_calls"
+output_file="../logs/recap_trace/${script_name}_${datetime}.txt"
+./extract_results.sh $script_name $output_file
 python3 display_results.py $output_file
 
 # DISPLAYING RESULTS FOR simple_calls_many.py
-input_file="simple_calls_many"
-output_file="../logs/times/$results_${input_file}_${datetime}.txt"
-./extract_results.sh $input_file $output_file
+script_name="simple_calls_many"
+output_file="../logs/recap_trace/${script_name}_${datetime}.txt"
+./extract_results.sh $script_name $output_file
 python3 display_results.py $output_file
 
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "

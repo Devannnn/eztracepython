@@ -1,13 +1,13 @@
 # VARIABLES
 types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "TRACING" "FULL")
-path="../logs/times/"
+path="../logs/times_trace/"
 
 # ARGUMENTS
 if [ $# -ne 2 ]; then
-    echo "Usage: $0 input_file output_file"
+    echo "Usage: $0 script_name output_file"
     exit 1
 fi
-input_file=$1
+script_name=$1
 output_file=$2
 if [ -e "$output_file" ]; then
     rm "$output_file"
@@ -25,12 +25,12 @@ convert_to_seconds() {
     echo "$total_seconds"
 }
 
-echo -e "\e[1;42m\e[1;33m Results for ${input_file}.py \e[0m"
-echo "${input_file}.py" >> "$output_file"
+echo -e "\e[1;42m\e[1;33m Results for ${script_name}.py \e[0m"
+echo "${script_name}.py" >> "$output_file"
 printf "%-20s %-10s %-10s\n" "SCRIPT" "RESULT" "DIFF" | tee "$output_file"
 previous=0
 for type in "${types[@]}"; do
-    file="${path}${type}${input_file}.txt"
+    file="${path}${type}_${script_name}.txt"
     result=$(convert_to_seconds "$(grep "real" "$file" | awk '{print $2}')")
     diff=$(echo $result - $previous | bc)
     printf "%-20s %-10s %-10s\n" "$type" "${result}s" "$diff"
