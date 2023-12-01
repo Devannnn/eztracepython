@@ -13,23 +13,16 @@ if len(sys.argv) > 1:
     index = 2
     while index < len(sys.argv):
         arg = sys.argv[index]
-        print(f"arg[{index}] = {arg}")
         if arg == "-pyf":
-            print(
-                f"-pyf used as arg {index}, function file = {sys.argv[index + 1]}")
             function_files = sys.argv[index + 1]
             index += 2  # Skip the next argument (-pyf value)
         elif arg == "-pys":
-            print(f"-pys used as arg {index}")
             use_source_only = True
             index += 1  # Move to the next argument
         else:
-            print("Normal arg detected, breaking")
             break
     sys.argv[1:] = sys.argv[index:]
-    print(sys.argv[1:])
 else:
-    print("<Usage> tracing.py python_file -pyf functions_file -pys arg1 arg2 ...")
     exit()
 
 # Call to the shared library
