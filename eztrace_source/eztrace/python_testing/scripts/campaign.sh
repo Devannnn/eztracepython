@@ -50,12 +50,6 @@ echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = FULL"
 ./micro_benchmark.sh
 echo -e "\e[1;42m\e[1;33m Done \e[0m"
 
-# Full program with filtering by function name
-export EZTRACEPYTHON_TESTING="FILTERING_BY_FUNCTIONS"
-echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = FILTERING_BY_FUNCTIONS"
-./micro_benchmark.sh
-echo -e "\e[1;42m\e[1;33m Done \e[0m"
-
 # Unset after done
 unset EZTRACEPYTHON_TESTING
 
