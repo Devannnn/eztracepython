@@ -160,8 +160,6 @@ elif [ $python_found == 1 ]; then
         OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing_test_filtering.py" "$new_prog_name" "$@"
       elif [[ "${EZTRACEPYTHON_TESTING}" == "TRACING" ]]; then
         OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing_test_tracing.py" "$new_prog_name" "$@"
-      elif [[ "${EZTRACEPYTHON_TESTING}" == "FILTERING_BY_FUNCTIONS" ]]; then
-        OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/filtered_tracing.py" "$new_prog_name" "$@"
     fi
     else
       OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing.py" "$new_prog_name" "$@"
