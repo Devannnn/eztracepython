@@ -34,6 +34,9 @@ execute_benchmark "FILTERING"
 # Full program with EzTrace
 execute_benchmark "FULL"
 
+# Full program with EzTrace and filtered functions
+execute_benchmark "FULL_FILTERED"
+
 # Unset after done
 unset EZTRACEPYTHON_TESTING
 end_time=$(date +%s.%N)

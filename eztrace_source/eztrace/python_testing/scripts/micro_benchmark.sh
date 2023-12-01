@@ -17,6 +17,9 @@ if [ "$EZTRACEPYTHON_TESTING" == "PYTHON" ]; then
     if [[ "$USE_PYTORCH" == 1 ]]; then
         { time python3 ./../python_files/pytorch_nn.py; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_pytorch_nn.txt"
     fi
+elif [ "$EZTRACEPYTHON_TESTING" == "FULL_FILTERED" ]; then
+    { time ./../../install/bin/eztrace.preload -t python -o ./../logs/oft2_trace/${EZTRACEPYTHON_TESTING}_simple_calls ./../python_files/simple_calls.py -pyf "function_filter.txt" 0 1; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls.txt"
+    { time ./../../install/bin/eztrace.preload -t python -o ./../logs/oft2_trace/${EZTRACEPYTHON_TESTING}_simple_calls_many ./../python_files/simple_calls_many.py -pyf "function_filter.txt" 1 2; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls_many.txt"
 else
     { time ./../../install/bin/eztrace.preload -t python -o ./../logs/oft2_trace/${EZTRACEPYTHON_TESTING}_simple_calls ./../python_files/simple_calls.py 0 1; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls.txt"
     { time ./../../install/bin/eztrace.preload -t python -o ./../logs/oft2_trace/${EZTRACEPYTHON_TESTING}_simple_calls_many ./../python_files/simple_calls_many.py 1 2; } >/dev/null 2> "./../logs/times_trace/${EZTRACEPYTHON_TESTING}_simple_calls_many.txt"
