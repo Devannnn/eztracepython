@@ -23,7 +23,9 @@ execute_benchmark() {
     local MODE=$1
     export EZTRACEPYTHON_TESTING=$MODE
     echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
-    ./micro_benchmark.sh
+    if ! ./micro_benchmark.sh; then
+        exit 1
+    fi
     echo -e "\e[1;42m\e[1;33m Done \e[0m"
 }
 
