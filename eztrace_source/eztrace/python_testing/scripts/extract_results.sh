@@ -1,5 +1,5 @@
 # VARIABLES
-types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL" "FULL_FILTERED")
+types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTEING" "FULL" "FULL_FILTERED")
 path="../logs/times_trace/"
 
 # ARGUMENTS
@@ -41,29 +41,25 @@ for type in "${types[@]}"; do
 done
 
 # COMPUTE THE ADDITIONAL COST PER EVENT
-file_vanilla="${path}PYTHON_${script_name}.txt"
-file_eztrace="${path}FULL_${script_name}.txt"
-file_eztrace_filtered="${path}FULL_FILTERED_${script_name}.txt"
+calculate_overload() {
+    local type=$1
 
-result_vanilla=$(convert_to_seconds "$(grep "real" "$file_vanilla" | awk '{print $2}')")
-result_eztrace=$(convert_to_seconds "$(grep "real" "$file_eztrace" | awk '{print $2}')")
-result_eztrace_filtered=$(convert_to_seconds "$(grep "real" "$file_eztrace_filtered" | awk '{print $2}')")
+    local file_vanilla="${path}PYTHON_${script_name}.txt"
+    local file_script="${path}${type}_${script_name}.txt"
 
-diff_eztrace=$(echo $result_eztrace - $result_vanilla | bc)
-diff_eztrace_filtered=$(echo $result_eztrace_filtered - $result_vanilla | bc)
+    local result_vanilla=$(convert_to_seconds "$(grep "real" "$file_vanilla" | awk '{print $2}')")
+    local result_script=$(convert_to_seconds "$(grep "real" "$file_script" | awk '{print $2}')")
+    local diff=$(echo $result_script - $result_vanilla | bc)
 
-file_events="../logs/oft2_trace/FULL_FILTERED_${script_name}/eztrace_log.otf2"
-file_events_filtered="../logs/oft2_trace/FULL_${script_name}/eztrace_log.otf2"
+    local file_events="../logs/oft2_trace/FULL_FILTERED_${script_name}/eztrace_log.otf2"
+    local number_events=$(otf2-print "$file_events" 2>&1 | tail -n +6 | wc -l)
+    local overload_per_event=$(echo "scale=5; $diff / $number_events" | bc)
 
-number_events=$(otf2-print "$file_events" 2>&1 | tail -n +6 | wc -l)
-number_events_filtered=$(otf2-print "$file_events_filtered" 2>&1 | tail -n +6 | wc -l)
+    echo -e "\n[${type}] Surcoût pour ${number_events} évènements : ${diff}s"
+    echo -e "[${type}] Surcoût par évènement : ${overload_per_event}s"
+}
 
-echo -e "\n[FULL] Surcoût pour ${number_events} évènements : ${diff_eztrace}s"
-overload_per_event=$(echo "scale=5; $diff_eztrace / $number_events" | bc)
-echo -e "[FULL] Surcoût par évènement         : ${overload_per_event}s"
-
-echo -e "[FULL_FILTERED] Surcoût pour ${number_events} évènements : ${diff_eztrace_filtered}s"
-overload_per_event_filtered=$(echo "scale=5; $diff_eztrace_filtered / $number_events" | bc)
-echo -e "[FULL_FILTERED] Surcoût par évènement         : ${overload_per_event_filtered}s"
+calculate_overload "FULL"
+calculate_overload "FULL_FILTERED"
 
 exit 0
