@@ -51,9 +51,9 @@ calculate_overload() {
     local result_script=$(convert_to_seconds "$(grep "real" "$file_script" | awk '{print $2}')")
     local diff=$(echo $result_script - $result_vanilla | bc)
 
-    local file_events="../logs/oft2_trace/FULL_FILTERED_${script_name}/eztrace_log.otf2"
+    local file_events="../logs/oft2_trace/${type}_${script_name}/eztrace_log.otf2"
     local number_events=$(otf2-print "$file_events" 2>&1 | tail -n +6 | wc -l)
-    local overload_per_event=$(echo "scale=5; $diff / $number_events" | bc)
+    local overload_per_event=$(echo "scale=7; $diff / $number_events" | bc)
 
     echo -e "\n[${type}] Surcoût pour ${number_events} évènements : ${diff}s"
     echo -e "[${type}] Surcoût par évènement : ${overload_per_event}s"
