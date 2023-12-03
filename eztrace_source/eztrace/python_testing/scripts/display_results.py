@@ -1,16 +1,19 @@
+# MODULES
 import sys
 import pandas as pd
 import matplotlib.pyplot as plt
 
 # ARGUMENTS
-if len(sys.argv) == 2:
-    data_file = sys.argv[1]
+if len(sys.argv) == 3:
+    script_name = sys.argv[1]
+    data_file = sys.argv[2]
 else:
-    print("Usage: display_results.py <data_file>")
+    print("Usage: display_results.py <data_file> <script_name>")
     exit()
 
 # VARIABLES
-title = 'Répartition du temps d\'exécution du programme'
+CAMPAIGN_RESULTS="../logs/campaign_results"
+title = f'Répartition du temps d\'exécution du script {script_name}'
 xlabel = 'Nom du script'
 ylabel = 'Temps (s)'
 
@@ -30,4 +33,7 @@ plt.xlabel(xlabel)
 plt.ylabel(ylabel)
 plt.title(title)
 plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/4)
-plt.show()
+
+# Sauvegarde de l'image
+output_file = f'{CAMPAIGN_RESULTS}/result_{script_name}.png'
+plt.savefig(output_file)

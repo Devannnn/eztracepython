@@ -1,0 +1,5 @@
+linspace
+sin
+tensor
+unsqueeze
+model

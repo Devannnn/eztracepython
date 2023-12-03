@@ -5,12 +5,14 @@ export USE_PYTORCH=1
 LOG_DIR="../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 RECAP_TRACE_DIR="$LOG_DIR/recap_trace"
+CAMPAIGN_RESULTS_DIR="$LOG_DIR/campaign_results"
 datetime=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # CLEAN INSTALL
 ./script_install.sh > /dev/null
 mkdir -p $TIMES_TRACE_DIR
 mkdir -p $RECAP_TRACE_DIR
+mkdir -p $CAMPAIGN_RESULTS_DIR
 
 # START THE CAMPAIGN
 start_time=$(date +%s.%N)
@@ -46,13 +48,18 @@ echo -e "You can find you results under ${LOG_DIR} \n"
 display_result() {
     script_name=$1
     output_file="${RECAP_TRACE_DIR}/${script_name}_${datetime}.txt"
-    ./extract_results.sh $script_name $output_file
-    python3 display_results.py $output_file
+    ./extract_results.sh $script_name $output_file | tee "${CAMPAIGN_RESULTS_DIR}/result_${script_name}.txt"
+    python3 display_results.py $script_name $output_file
 }
 
 # DISPLAY RESULTS
 display_result "simple_calls"
 display_result "simple_calls_many"
+display_result "pytorch_nn"
+
+xdg-open "${CAMPAIGN_RESULTS_DIR}/result_simple_calls.png" &
+xdg-open "${CAMPAIGN_RESULTS_DIR}/result_simple_calls_many.png" &
+xdg-open "${CAMPAIGN_RESULTS_DIR}/result_pytorch_nn.png" &
 
 # END THE CAMPAIGN
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "

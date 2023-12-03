@@ -55,8 +55,8 @@ calculate_overload() {
     local number_events=$(otf2-print "$file_events" 2>&1 | tail -n +6 | wc -l)
     local overload_per_event=$(echo "scale=7; $diff / $number_events" | bc)
 
-    echo -e "\n[${type}] Surcoût pour ${number_events} évènements : ${diff}s"
-    echo -e "[${type}] Surcoût par évènement : ${overload_per_event}s"
+    echo -e "\n[${type}] Overload for ${number_events} events : ${diff}s"
+    echo -e "[${type}] Overload per event : ${overload_per_event}s"
 }
 
 calculate_overload "FULL"
