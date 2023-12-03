@@ -20,6 +20,7 @@ ylabel = 'Temps (s)'
 # FETCH DATA
 df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'RESULT'])
 df_diff = df[['SCRIPT', 'RESULT']]
+plt.figure(figsize=(10, 6))
 
 # DISPLAY
 colors = ['red', 'green', 'blue', 'orange', 'purple', 'gray']
@@ -34,6 +35,6 @@ plt.ylabel(ylabel)
 plt.title(title)
 plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/4)
 
-# Sauvegarde de l'image
+# SAVE
 output_file = f'{CAMPAIGN_RESULTS}/result_{script_name}.png'
 plt.savefig(output_file)
