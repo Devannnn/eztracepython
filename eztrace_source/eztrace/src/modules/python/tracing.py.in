@@ -23,6 +23,7 @@ if len(sys.argv) > 1:
             break
     sys.argv[1:] = sys.argv[index:]
 else:
+    print("<Usage> tracing.py python_file -f functions_file arg1 arg2 ...")
     exit()
 
 # Call to the shared library

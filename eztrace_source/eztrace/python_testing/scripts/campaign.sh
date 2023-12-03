@@ -1,5 +1,5 @@
 #!/bin/bash
-export USE_PYTORCH=0
+export USE_PYTORCH=1
 
 # VARIABLES
 LOG_DIR="../logs"

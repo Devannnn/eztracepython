@@ -9,11 +9,19 @@ import importlib.util
 if len(sys.argv) > 1:
     python_file = sys.argv[1]
     functions_file = None
-    if sys.argv[2] == '-f':
-        functions_file = sys.argv[3]
-        sys.argv[1:] = sys.argv[4:]
-    else:
-        sys.argv[1:] = sys.argv[2:] 
+    use_source_only = False
+    index = 2
+    while index < len(sys.argv):
+        arg = sys.argv[index]
+        if arg == "-pyf":
+            functions_file = sys.argv[index + 1]
+            index += 2  # Skip the next argument (-pyf value)
+        elif arg == "-pys":
+            use_source_only = True
+            index += 1  # Move to the next argument
+        else:
+            break
+    sys.argv[1:] = sys.argv[index:]
 else:
     print("<Usage> tracing.py python_file -f functions_file arg1 arg2 ...")
     exit()
