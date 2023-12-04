@@ -34,10 +34,13 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing.py
 configure_file(tracing_test_filtering.py.in tracing_test_filtering.py @ONLY)
 configure_file(tracing_test_instrumentation.py.in tracing_test_instrumentation.py @ONLY)
 configure_file(tracing_test_calling.py.in tracing_test_calling.py @ONLY)
+configure_file(tracing_debug.py.in tracing_debug.py @ONLY)
 
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_filtering.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_instrumentation.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_calling.py
+      DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_debug.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})

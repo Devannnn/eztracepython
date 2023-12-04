@@ -1,0 +1,151 @@
+#!/usr/bin/env python
+# encoding: utf-8
+import sys
+import ctypes
+import importlib
+import importlib.util
+import pandas as pd
+
+# Verify args
+if len(sys.argv) > 1:
+    python_file = sys.argv[1]
+    functions_file = None
+    use_source_only = False
+    index = 2
+    while index < len(sys.argv):
+        arg = sys.argv[index]
+        if arg == "-pyf":
+            functions_file = sys.argv[index + 1]
+            index += 2  # Skip the next argument (-pyf value)
+        elif arg == "-pys":
+            use_source_only = True
+            index += 1  # Move to the next argument
+        else:
+            break
+    sys.argv[1:] = sys.argv[index:]
+else:
+    print("<Usage> tracing.py python_file -f functions_file arg1 arg2 ...")
+    exit()
+
+# Call to the shared library
+libdir = "@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@"
+python_c_path = libdir + "/libeztrace-python.so"
+c_trace_lib = ctypes.CDLL(python_c_path)
+source_module_name = f"eztracepython_{python_file.split('/')[-1]}"
+
+# Definition of the function arguments and the return type for both functions
+c_trace_lib.eztrace_python_enter.argtypes = [ctypes.c_char_p]
+c_trace_lib.eztrace_python_enter.restype = ctypes.c_void_p
+c_trace_lib.eztrace_python_leave.argtypes = [ctypes.c_char_p]
+c_trace_lib.eztrace_python_leave.restype = ctypes.c_void_p
+
+# Activates tracing
+trace_enabled = True
+
+# List for logging
+df_rows = []
+
+
+def get_function_to_filter(functions_file):
+    if functions_file is not None:
+        with open(functions_file, 'r') as file:
+            content = file.read()
+            return content
+    return None
+
+
+# get function list in cas of
+functions_to_trace = get_function_to_filter(functions_file)
+
+
+def filtering(frame, event):
+    global functions_to_trace
+    global source_module_name
+    global df_rows
+
+    # events filter
+    if (event != 'call') and (event != 'return'):
+        return None
+
+    co = frame.f_code
+    func_name = co.co_name
+    func_filename = co.co_filename
+    caller = frame.f_back
+    if (caller is not None):
+        caller_filename = caller.f_code.co_filename
+    else:
+        caller_filename = None
+    module_name = frame.f_globals.get('__name__', None)
+
+    # logging
+    new_row = {
+        "func_name": func_name,
+        "func_filename": func_filename,
+        "caller": caller,
+        "caller_filename": caller_filename,
+        "module_name": module_name
+    }
+    df_rows.append(new_row)
+
+    # write filter
+    if func_name == 'write':
+        return None
+
+    # -pys filter
+    if (use_source_only == True and module_name != source_module_name):
+        return None
+
+    # importlib filter
+    if func_filename == '<frozen importlib._bootstrap_external>' or func_filename == '<frozen importlib._bootstrap>':
+        return None
+    if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
+        return None
+
+    # -pyf filter
+    if functions_file is not None:
+        if func_name not in functions_to_trace:
+            return None
+
+    # return if not filtered
+    return func_name
+
+# Define tracer function
+
+
+def tracer(frame, event, arg):
+
+    # INSTRUMENTATION
+    global trace_enabled
+    if not trace_enabled:
+        return
+
+    # FILTERING
+    func_name = filtering(frame, event)
+    if func_name is None:
+        return
+
+    # TRACING
+    if (event == 'call'):
+        c_trace_lib.eztrace_python_enter(func_name.encode('utf-8'))
+    if (event == 'return'):
+        c_trace_lib.eztrace_python_leave(func_name.encode('utf-8'))
+    return tracer
+
+
+# Import tested script as a module and executes it
+spec = importlib.util.spec_from_file_location(source_module_name, python_file)
+foo = importlib.util.module_from_spec(spec)
+sys.settrace(tracer)
+sys._getframe().f_trace = tracer
+spec.loader.exec_module(foo)
+
+# Disable tracing and clean C structures
+trace_enabled = False
+c_trace_lib.free_list()
+
+# Make dataframe
+df = pd.DataFrame(df_rows, columns=["func_name", "func_filename",
+                  "caller", "caller_filename", "module_name"])
+# Write logs as csv
+csv_file_path = f"@CMAKE_SOURCE_DIR@/python_testing/logs/logs_{python_file.split('/')[-1]}.csv"
+df.to_csv(csv_file_path, index=True)
