@@ -31,7 +31,8 @@ else:
 libdir = "@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@"
 python_c_path = libdir + "/libeztrace-python.so"
 c_trace_lib = ctypes.CDLL(python_c_path)
-source_module_name = f"eztracepython_{python_file.split('/')[-1]}"
+source_module_name = f"eztracepython_{python_file.split('/')[-1].rstrip('.py')}"
+print(source_module_name)
 
 # Definition of the function arguments and the return type for both functions
 c_trace_lib.eztrace_python_enter.argtypes = [ctypes.c_char_p]
@@ -77,6 +78,19 @@ def filtering(frame, event):
         caller_filename = None
     module_name = frame.f_globals.get('__name__', None)
 
+    # importlib filter
+    if module_name is not None and module_name.startswith("importlib"):
+        return None
+
+    # -pys filter
+    if (use_source_only == True and module_name != source_module_name):
+        return None
+
+    # -pyf filter
+    if functions_file is not None:
+        if func_name not in functions_to_trace:
+            return None
+
     # logging
     new_row = {
         "func_name": func_name,
@@ -86,25 +100,6 @@ def filtering(frame, event):
         "module_name": module_name
     }
     df_rows.append(new_row)
-
-    # write filter
-    if func_name == 'write':
-        return None
-
-    # -pys filter
-    if (use_source_only == True and module_name != source_module_name):
-        return None
-
-    # importlib filter
-    if func_filename == '<frozen importlib._bootstrap_external>' or func_filename == '<frozen importlib._bootstrap>':
-        return None
-    if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
-        return None
-
-    # -pyf filter
-    if functions_file is not None:
-        if func_name not in functions_to_trace:
-            return None
 
     # return if not filtered
     return func_name
