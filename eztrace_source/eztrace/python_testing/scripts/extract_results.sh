@@ -1,6 +1,8 @@
 # VARIABLES
 types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL" "FULL_FILTERED")
-path="../logs/times_trace/"
+LOG_DIR="../logs"
+TIMES_TRACE_DIR="$LOG_DIR/times_trace"
+OTF2_TRACE_DIR="$LOG_DIR/otf2_trace"
 
 # ARGUMENTS
 if [ $# -ne 2 ]; then
@@ -32,7 +34,7 @@ printf "%-20s %-10s %-10s\n" "SCRIPT" "RESULT" "DIFF"
 echo -e "SCRIPT RESULT">> "$output_file"
 previous=0
 for type in "${types[@]}"; do
-    file="${path}${type}_${script_name}.txt"
+    file="${TIMES_TRACE_DIR}/${type}_${script_name}.txt"
     result=$(convert_to_seconds "$(grep "real" "$file" | awk '{print $2}')")
     diff=$(echo $result - $previous | bc)
     printf "%-20s %-10s %-10s\n" "$type" "${result}s" "$diff"
@@ -44,14 +46,14 @@ done
 calculate_overload() {
     local type=$1
 
-    local file_vanilla="${path}PYTHON_${script_name}.txt"
-    local file_script="${path}${type}_${script_name}.txt"
+    local file_vanilla="${TIMES_TRACE_DIR}/PYTHON_${script_name}.txt"
+    local file_script="${TIMES_TRACE_DIR}/${type}_${script_name}.txt"
 
     local result_vanilla=$(convert_to_seconds "$(grep "real" "$file_vanilla" | awk '{print $2}')")
     local result_script=$(convert_to_seconds "$(grep "real" "$file_script" | awk '{print $2}')")
     local diff=$(echo $result_script - $result_vanilla | bc)
 
-    local file_events="../logs/oft2_trace/${type}_${script_name}/eztrace_log.otf2"
+    local file_events="${OTF2_TRACE_DIR}/${type}_${script_name}/eztrace_log.otf2"
     local number_events=$(otf2-print "$file_events" 2>&1 | tail -n +6 | wc -l)
     local overload_per_event=$(echo "scale=7; $diff / $number_events" | bc)
 
