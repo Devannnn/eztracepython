@@ -29,6 +29,7 @@ convert_to_seconds() {
 
 # DISPLAY RESULTS TABLE
 echo -e "\e[1;42m\e[1;33m Results for ${script_name}.py \e[0m"
+echo -e "\e[1;41m\e[1;33m Performance \e[0m"
 echo "${script_name}.py" >> "$output_file"
 printf "%-20s %-10s %-10s\n" "SCRIPT" "RESULT" "DIFF"
 echo -e "SCRIPT RESULT">> "$output_file"
@@ -57,11 +58,13 @@ calculate_overload() {
     local number_events=$(otf2-print "$file_events" 2>&1 | tail -n +6 | wc -l)
     local overload_per_event=$(echo "scale=7; $diff / $number_events" | bc)
 
-    echo -e "\n[${type}] Overload for ${number_events} events : ${diff}s"
-    echo -e "[${type}] Overload per event : ${overload_per_event}s"
+    printf "%-25s %-30s %-9s\n" "${type}" "Overload for ${number_events} events" "${diff}s"
+    printf "%-25s %-30s %-9s\n" "${type}" "Overload per event" "${overload_per_event}s"
 }
 
+echo -e "\e[1;41m\e[1;33m Overload \e[0m"
 calculate_overload "FULL"
 calculate_overload "FULL_FILTERED"
+echo ""
 
 exit 0
