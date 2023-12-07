@@ -1,5 +1,6 @@
 #!/bin/bash
 export USE_PYTORCH=1
+scripts_to_test=("simple_calls" "simple_calls_many" "pytorch_nn")
 
 # VARIABLES
 LOG_DIR="../logs"
@@ -53,13 +54,13 @@ display_result() {
 }
 
 # DISPLAY RESULTS
-display_result "simple_calls"
-display_result "simple_calls_many"
-display_result "pytorch_nn"
+for script in "${scripts_to_test[@]}"; do
+    display_result $script
+done
 
-xdg-open "${CAMPAIGN_RESULTS_DIR}/result_simple_calls.png" &
-xdg-open "${CAMPAIGN_RESULTS_DIR}/result_simple_calls_many.png" &
-xdg-open "${CAMPAIGN_RESULTS_DIR}/result_pytorch_nn.png" &
+for script in "${scripts_to_test[@]}"; do
+    xdg-open "${CAMPAIGN_RESULTS_DIR}/result_${script}.png" &
+done
 
 # END THE CAMPAIGN
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
