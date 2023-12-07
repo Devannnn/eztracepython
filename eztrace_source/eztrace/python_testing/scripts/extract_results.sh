@@ -44,7 +44,7 @@ for type in "${types[@]}"; do
 done
 
 # COMPUTE THE ADDITIONAL COST PER EVENT
-calculate_overload() {
+calculate_overhead() {
     local type=$1
 
     local file_vanilla="${TIMES_TRACE_DIR}/PYTHON_${script_name}.txt"
@@ -56,15 +56,15 @@ calculate_overload() {
 
     local file_events="${OTF2_TRACE_DIR}/${type}_${script_name}/eztrace_log.otf2"
     local number_events=$(otf2-print "$file_events" 2>&1 | tail -n +6 | wc -l)
-    local overload_per_event=$(echo "scale=7; $diff / $number_events" | bc)
+    local overhead_per_event=$(echo "scale=7; $diff / $number_events" | bc)
 
-    printf "%-25s %-30s %-9s\n" "${type}" "Overload for ${number_events} events" "${diff}s"
-    printf "%-25s %-30s %-9s\n" "${type}" "Overload per event" "${overload_per_event}s"
+    printf "%-25s %-30s %-9s\n" "${type}" "Overhead for ${number_events} events" "${diff}s"
+    printf "%-25s %-30s %-9s\n" "${type}" "Overhead per event" "${overhead_per_event}s"
 }
 
-echo -e "\e[1;41m\e[1;33m Overload \e[0m"
-calculate_overload "FULL"
-calculate_overload "FULL_FILTERED"
+echo -e "\e[1;41m\e[1;33m Overhead \e[0m"
+calculate_overhead "FULL"
+calculate_overhead "FULL_FILTERED"
 echo ""
 
 exit 0
