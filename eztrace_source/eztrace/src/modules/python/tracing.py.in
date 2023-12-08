@@ -62,12 +62,17 @@ def filtering(frame, event):
     if (event != 'call') and (event != 'return'):
         return None
 
+    module_name = frame.f_globals.get('__name__', None)
+
+    # importlib filter
+    if module_name is not None and module_name.startswith("importlib"):
+        return None
+
     co = frame.f_code
     func_name = co.co_name
     func_filename = co.co_filename
     caller = frame.f_back
     caller_filename = caller.f_code.co_filename
-    module_name = frame.f_globals.get('__name__', None)
 
     # write filter
     if func_name == 'write':
@@ -75,12 +80,6 @@ def filtering(frame, event):
 
     # -pys filter
     if (use_source_only == True and module_name != source_module_name):
-        return None
-
-    # importlib filter
-    if func_filename == '<frozen importlib._bootstrap_external>' or func_filename == '<frozen importlib._bootstrap>':
-        return None
-    if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
         return None
 
     # -pyf filter
@@ -92,6 +91,8 @@ def filtering(frame, event):
     return func_name
 
 # Define tracer function
+
+
 def tracer(frame, event, arg):
 
     # INSTRUMENTATION
