@@ -1,5 +1,5 @@
 # VARIABLES
-types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL" "FULL_FILTERED")
+types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL")
 LOG_DIR="../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 OTF2_TRACE_DIR="$LOG_DIR/otf2_trace"
@@ -70,7 +70,6 @@ calculate_overhead() {
 
 echo -e "\e[1;41m\e[1;33m Overhead \e[0m"
 calculate_overhead "FULL"
-calculate_overhead "FULL_FILTERED"
 echo ""
 
 exit 0

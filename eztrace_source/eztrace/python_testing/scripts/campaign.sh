@@ -1,9 +1,10 @@
 #!/bin/bash
 export USE_PYTORCH=1
+export FILTERING=0
 
 # VARIABLES
 SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
-TYPES=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL" "FULL_FILTERED")
+TYPES=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL")
 LOG_DIR="../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 RECAP_TRACE_DIR="$LOG_DIR/recap_trace"

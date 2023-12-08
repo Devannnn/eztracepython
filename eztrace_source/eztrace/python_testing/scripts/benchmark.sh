@@ -19,7 +19,7 @@ if [ "$EZTRACEPYTHON_TESTING" == "PYTHON" ]; then
         echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
         exit 1
     fi
-elif [ "$EZTRACEPYTHON_TESTING" == "FULL_FILTERED" ]; then
+elif [ "$FILTERING" -eq 1 ]; then
     if ! { time ./../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME} ${PYTHON_DIR}/${SCRIPT_NAME}.py -pyf "function_filter.txt"; } >/dev/null 2> "${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME}.txt"; then
         echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
         exit 1
@@ -30,4 +30,3 @@ else
         exit 1
     fi
 fi
-
