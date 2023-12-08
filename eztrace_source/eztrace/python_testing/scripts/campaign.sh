@@ -1,6 +1,6 @@
 #!/bin/bash
 export USE_PYTORCH=1
-scripts_to_test=("simple_calls" "simple_calls_many" "pytorch_nn")
+scripts_to_test=("numpy_nn" "simple_calls_many" "pytorch_nn")
 
 # VARIABLES
 LOG_DIR="../logs"

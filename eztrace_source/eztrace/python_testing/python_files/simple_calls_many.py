@@ -1,10 +1,10 @@
 import sys
-arg1 = sys.argv[1]
-arg2 = sys.argv[2]
 NB_EXEC = 20000
 NB_EXEC_INSIDE = 200
 sum_a = 0
 sum_b = 0
+arg1=5
+arg2=3
 
 
 def b(arg):
