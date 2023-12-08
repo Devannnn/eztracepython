@@ -36,6 +36,12 @@ echo -e "SCRIPT RESULT">> "$output_file"
 previous=0
 for type in "${types[@]}"; do
     file="${TIMES_TRACE_DIR}/${type}_${script_name}.txt"
+
+    if [ ! -e "$file" ]; then
+        echo "[ERROR] In $0, the following file does not exist : $file"
+        exit 1
+    fi
+
     result=$(convert_to_seconds "$(grep "real" "$file" | awk '{print $2}')")
     diff=$(echo $result - $previous | bc)
     printf "%-20s %-10s %-10s\n" "$type" "${result}s" "$diff"

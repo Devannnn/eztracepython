@@ -1,4 +1,5 @@
 # MODULES
+import os
 import sys
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -9,6 +10,11 @@ if len(sys.argv) == 3:
     data_file = sys.argv[2]
 else:
     print("Usage: display_results.py <data_file> <script_name>")
+    exit()
+
+# VÉRIFICATION DE L'EXISTENCE DU FICHIER
+if not os.path.exists(data_file):
+    print(f"[ERROR] In {sys.argv[0]}, the following file does not exist : {data_file}")
     exit()
 
 # VARIABLES
