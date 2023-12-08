@@ -38,9 +38,6 @@ c_trace_lib.eztrace_python_enter.restype = ctypes.c_void_p
 c_trace_lib.eztrace_python_leave.argtypes = [ctypes.c_char_p]
 c_trace_lib.eztrace_python_leave.restype = ctypes.c_void_p
 
-# Activates tracing
-trace_enabled = True
-
 
 def get_function_to_filter(functions_file):
     if functions_file is not None:
@@ -94,12 +91,6 @@ def filtering(frame, event):
 
 
 def tracer(frame, event, arg):
-
-    # INSTRUMENTATION
-    global trace_enabled
-    if not trace_enabled:
-        return None
-
     # FILTERING
     func_name = filtering(frame, event)
     if func_name is None:
@@ -121,5 +112,5 @@ sys._getframe().f_trace = tracer
 spec.loader.exec_module(foo)
 
 # Disable tracing and clean C structures
-trace_enabled = False
+sys.settrace(None)
 c_trace_lib.free_list()
