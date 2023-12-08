@@ -1,13 +1,14 @@
 #!/bin/bash
 export USE_PYTORCH=1
-scripts_to_test=("numpy_nn" "simple_calls_many" "pytorch_nn")
 
 # VARIABLES
+SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
+TYPES=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL" "FULL_FILTERED")
 LOG_DIR="../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 RECAP_TRACE_DIR="$LOG_DIR/recap_trace"
 CAMPAIGN_RESULTS_DIR="$LOG_DIR/campaign_results"
-datetime=$(date +"%Y-%m-%d_%H:%M:%S")
+DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # CLEAN INSTALL
 ./script_install.sh > /dev/null
@@ -26,15 +27,14 @@ execute_benchmark() {
     local MODE=$1
     export EZTRACEPYTHON_TESTING=$MODE
     echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
-    if ! ./micro_benchmark.sh; then
-        exit 1
-    fi
+    for script in "${SCRIPTS_TO_TEST[@]}"; do
+        ./benchmark.sh "$script"
+    done
     echo -e "\e[1;42m\e[1;33m Done \e[0m"
 }
 
 # EXECUTE TESTS
-types=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL" "FULL_FILTERED")
-for type in "${types[@]}"; do
+for type in "${TYPES[@]}"; do
     execute_benchmark "$type"
 done
 
@@ -48,17 +48,17 @@ echo -e "You can find you results under ${LOG_DIR} \n"
 # FUNCTION TO DISPLAY RESULT FOR ONE SCRIPT
 display_result() {
     script_name=$1
-    output_file="${RECAP_TRACE_DIR}/${script_name}_${datetime}.txt"
+    output_file="${RECAP_TRACE_DIR}/${script_name}_${DATETIME}.txt"
     ./extract_results.sh $script_name $output_file | tee "${CAMPAIGN_RESULTS_DIR}/result_${script_name}.txt"
     python3 display_results.py $script_name $output_file
 }
 
 # DISPLAY RESULTS
-for script in "${scripts_to_test[@]}"; do
+for script in "${SCRIPTS_TO_TEST[@]}"; do
     display_result $script
 done
 
-for script in "${scripts_to_test[@]}"; do
+for script in "${SCRIPTS_TO_TEST[@]}"; do
     xdg-open "${CAMPAIGN_RESULTS_DIR}/result_${script}.png" &
 done
 
