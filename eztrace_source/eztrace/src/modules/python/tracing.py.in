@@ -59,19 +59,13 @@ def filtering(frame, event):
     if (event != 'call') and (event != 'return'):
         return None
 
-    module_name = frame.f_globals.get('__name__', None)
-
     # importlib filter
+    module_name = frame.f_globals.get('__name__', None)
     if module_name is not None and module_name.startswith("importlib"):
         return None
 
-    co = frame.f_code
-    func_name = co.co_name
-    func_filename = co.co_filename
-    caller = frame.f_back
-    caller_filename = caller.f_code.co_filename
-
     # write filter
+    func_name = frame.f_code.co_name
     if func_name == 'write':
         return None
 
@@ -88,8 +82,6 @@ def filtering(frame, event):
     return func_name
 
 # Define tracer function
-
-
 def tracer(frame, event, arg):
     # FILTERING
     func_name = filtering(frame, event)
