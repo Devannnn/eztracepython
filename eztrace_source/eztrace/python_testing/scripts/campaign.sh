@@ -1,6 +1,4 @@
 #!/bin/bash
-export USE_PYTORCH=1
-export FILTERING=0
 
 # VARIABLES
 SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
@@ -30,6 +28,7 @@ execute_benchmark() {
     echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
     for script in "${SCRIPTS_TO_TEST[@]}"; do
         ./benchmark.sh "$script"
+        echo -e "- $script measured"
     done
     echo -e "\e[1;42m\e[1;33m Done \e[0m"
 }
