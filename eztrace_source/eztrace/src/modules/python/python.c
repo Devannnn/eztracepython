@@ -121,3 +121,17 @@ static void _python_init(void) {
                       init_python, finalize_python);
   eztrace_log(dbg_lvl_debug, "eztrace_pythonconstructor ends\n");
 }
+
+int filtering_in_c(char* event, char* module_name, char* func_name) {
+
+  if ((strcmp(event, "call") == 0) || (strcmp(event, "call") == 0)) {
+    return 1;
+  }
+
+  if (strcmp(func_name, "write") == 0) {
+    return 1;
+  }
+
+  printf("event : %s, module_name : %s, func_name : %s \n", event, module_name, func_name);
+  return 0;
+}
