@@ -34,7 +34,8 @@ plt.figure(figsize=(12, 6))
 ax = sns.barplot(x='SCRIPT', y='value', hue='type', data=dfs)
 
 for p in ax.patches:
-    ax.annotate(f'{p.get_height():.2f}', (p.get_x() + p.get_width() / 2., p.get_height()),
+    if p.get_height() > 0.01:
+        ax.annotate(f'{p.get_height():.2f}s', (p.get_x() + p.get_width() / 2., p.get_height()),
                 ha='center', va='center', xytext=(0, 10), textcoords='offset points', fontsize=8)
 
 ax.legend(loc='upper right')
