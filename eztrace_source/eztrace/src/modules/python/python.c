@@ -122,16 +122,35 @@ static void _python_init(void) {
   eztrace_log(dbg_lvl_debug, "eztrace_pythonconstructor ends\n");
 }
 
-int filtering_in_c(char* event, char* module_name, char* func_name) {
+int filter_function(char* func_name, char* functions_to_trace[], int length_functions_to_trace) {
+  if (length_functions_to_trace == 0) {
+    return 0;
+  }
+  for (int i = 0; i < length_functions_to_trace; ++i) {
+    if (strcmp(func_name, functions_to_trace[i]) == 0) {
+      return 0;
+    }
+  }
+  return 1;
+}
 
-  if ((strcmp(event, "call") == 0) || (strcmp(event, "call") == 0)) {
+int filtering_in_c(char* event, char* module_name, char* func_name, int use_source_only, char* source_module_name, char** functions_to_trace, int length_functions_to_trace) {
+  // events filter
+  if ((strcmp(event, "call") != 0) && (strcmp(event, "return") != 0)) {
     return 1;
   }
-
+  // importlib filter
+  if (strncmp(module_name, "importlib", strlen("importlib"))) {
+    return 1;
+  }
+  // write filter
   if (strcmp(func_name, "write") == 0) {
     return 1;
   }
-
-  printf("event : %s, module_name : %s, func_name : %s \n", event, module_name, func_name);
-  return 0;
+  // -pys filter
+  if ((use_source_only != 0) && (strcmp(module_name, source_module_name) != 0)) {
+    return 1;
+  }
+  // -pyf filter
+  return filter_function(func_name, functions_to_trace, length_functions_to_trace);
 }
