@@ -50,24 +50,34 @@ def get_function_to_filter(functions_file):
 
 functions_to_trace = get_function_to_filter(functions_file)
 
-def filtering(frame,event):
+def filtering(frame, event):
     global functions_to_trace
+    global source_module_name
+
+    # events filter
     if (event != 'call') and (event != 'return'):
         return None
-    co = frame.f_code
-    func_name = co.co_name
+
+    # importlib filter
+    module_name = frame.f_globals.get('__name__', None)
+    if module_name is not None and module_name.startswith("importlib"):
+        return None
+
+    # write filter
+    func_name = frame.f_code.co_name
     if func_name == 'write':
         return None
-    func_filename = co.co_filename
-    caller = frame.f_back
-    caller_filename = caller.f_code.co_filename
-    if func_filename == '<frozen importlib._bootstrap_external>' or func_filename == '<frozen importlib._bootstrap>':
+
+    # -pys filter
+    if (use_source_only == True and module_name != source_module_name):
         return None
-    if caller_filename == '<frozen importlib._bootstrap_external>' or caller_filename == '<frozen importlib._bootstrap>':
-        return None
+
+    # -pyf filter
     if functions_file is not None:
         if func_name not in functions_to_trace:
             return None
+
+    # return if not filtered
     return func_name
 
 # Define tracer function
