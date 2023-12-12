@@ -147,10 +147,10 @@ int filtering_in_c(char* event, char* module_name, char* func_name, int use_sour
   if (strcmp(func_name, "write") == 0) {
     return 1;
   }
-  // -pys filter
+  // source filter
   if ((use_source_only != 0) && (strcmp(module_name, source_module_name) != 0)) {
     return 1;
   }
-  // -pyf filter
+  // module filter
   return filter_function(func_name, functions_to_trace, length_functions_to_trace);
 }
