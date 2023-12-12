@@ -25,7 +25,7 @@ xlabel = 'Nom du script'
 ylabel = 'Temps (s)'
 
 # READ DATA
-df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'RESULT', 'RESULT_FILTERED'])
+df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'WITHOUT_FILTER', 'FILTER_PYTHON', 'FILTER_C'])
 dfs = pd.melt(df, id_vars="SCRIPT")
 dfs = dfs.rename(columns={"variable": "type"})
 
@@ -39,7 +39,7 @@ for p in ax.patches:
                 ha='center', va='center', xytext=(0, 10), textcoords='offset points', fontsize=8)
 
 ax.legend(loc='upper right')
-plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/4)
+plt.ylim(0, max(df['WITHOUT_FILTER']) + max(df['WITHOUT_FILTER'])/4)
 plt.xlabel(xlabel)
 plt.ylabel(ylabel)
 plt.title(title)

@@ -2,7 +2,7 @@
 
 # VARIABLES
 SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many")
-TYPES=("PYTHON" "FILTERING" "FULL")
+TYPES=("FULL")
 LOG_DIR="./../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 RECAP_TRACE_DIR="$LOG_DIR/recap_trace"
@@ -23,8 +23,7 @@ echo -e "\e[1;44m  \e[1;33m ====================================================
 
 # FUNCTION TO LAUNCH A TEST
 execute_benchmark() {
-    local MODE=$1
-    export EZTRACEPYTHON_TESTING=$MODE
+    export EZTRACEPYTHON_TESTING=$1
     echo -e "Executing micro benchmark with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
     for script in "${SCRIPTS_TO_TEST[@]}"; do
         ./benchmark.sh "$script"
