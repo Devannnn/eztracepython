@@ -11,6 +11,7 @@ TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 OTF2_TRACE_DIR="$LOG_DIR/otf2_trace"
 FILE_WITH_FILTER="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITH_FILTERING_${SCRIPT_NAME}.txt"
 FILE_WITHOUT_FILTER="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITHOUT_FILTERING_${SCRIPT_NAME}.txt"
+FUNCTIONS_FILE="$ROOT_DIR/scripts/tests/function_filer.txt"
 
 # EXECUTE BENCHMARK
 if [ "$EZTRACEPYTHON_TESTING" == "PYTHON" ]; then
@@ -22,11 +23,11 @@ if [ "$EZTRACEPYTHON_TESTING" == "PYTHON" ]; then
 else
     # EXECUTION WITH FILTERING
     if [ $SCRIPT_NAME == "pytorch_nn" ]; then
-        echo "MSELoss backwards model loss_fn" > "function_filter.txt"
+        echo "MSELoss backwards model loss_fn" > "$FUNCTIONS_FILE"
     else
-        echo "a" > "function_filter.txt"
+        echo "a" > "$FUNCTIONS_FILE"
     fi
-    export EZTPY_FUNCTION_FILTER="function_filter.txt"
+    export EZTPY_FUNCTION_FILTER="$FUNCTIONS_FILE"
     if ! { time ./../../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME} ${PYTHON_DIR}/${SCRIPT_NAME}.py; } >/dev/null 2> "$FILE_WITH_FILTER"; then
         echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
         exit 1
