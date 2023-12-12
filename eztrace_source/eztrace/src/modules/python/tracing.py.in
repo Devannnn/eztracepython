@@ -33,6 +33,7 @@ def get_filter_content(filter_file):
         filecontent = file.read()
         function_filter_content = re.sub(
             r'[\s]+', ' ', filecontent).split(" ")
+        function_filter_content = list(filter(None, function_filter_content))
         return function_filter_content
 
 
@@ -48,7 +49,7 @@ def get_function_filter():
         for function in function_filter_content:
             if (not function_name_pattern.match(function)):
                 print(
-                    f"[Warning] Invalid function name found : {function} will be ignored")
+                    f"[Warning] Invalid function name found : '{function}' will be ignored")
                 function_filter_content.remove(function)
         return function_filter_content
     else:
@@ -67,7 +68,7 @@ def get_module_filter():
         for module in module_filter_content:
             if (not module_name_pattern.match(module)):
                 print(
-                    f"[Warning] Invalid function name found : {module} will be ignored")
+                    f"[Warning] Invalid module name found : '{module}' will be ignored")
                 module_filter_content.remove(module)
         return module_filter_content
     else:
