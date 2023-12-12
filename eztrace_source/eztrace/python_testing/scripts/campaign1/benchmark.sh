@@ -20,7 +20,7 @@ if [ "$EZTRACEPYTHON_TESTING" == "PYTHON" ]; then
     cp "$FILE_WITHOUT_FILTER" "$FILE_WITH_FILTER"
 else
     # EXECUTION WITHOUT FILTERING
-    if ! { time ./../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME} ${PYTHON_DIR}/${SCRIPT_NAME}.py; } >/dev/null 2> "$FILE_WITHOUT_FILTER"; then
+    if ! { time ./../../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME} ${PYTHON_DIR}/${SCRIPT_NAME}.py; } >/dev/null 2> "$FILE_WITHOUT_FILTER"; then
         echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
         exit 1
     fi

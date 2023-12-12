@@ -4,7 +4,7 @@ script_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")")
 cd "$script_dir"
 
 echo "Cleanup :"
-cd ./../../
+cd ./../../../
 
 if [ -d "./build" ]; then
   echo "Deleting ./build/"
