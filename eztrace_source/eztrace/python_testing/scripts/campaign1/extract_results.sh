@@ -1,6 +1,6 @@
 # VARIABLES
 EZTRACEPYTHON_TESTING_LIST=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL")
-LOG_DIR="../logs"
+LOG_DIR="./../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 OTF2_TRACE_DIR="$LOG_DIR/otf2_trace"
 
@@ -31,24 +31,14 @@ convert_to_seconds() {
 echo -e "\e[1;42m\e[1;33m Results for ${SCRIPT_NAME}.py \e[0m"
 echo -e "\e[1;41m\e[1;33m Performance \e[0m"
 echo "${SCRIPT_NAME}.py" >> "$OUTPUT_FILE"
-printf "%-20s %-10s %-10s\n" "SCRIPT" "RESULT" "RESULT_FILTERED"
-echo -e "SCRIPT RESULT RESULT_FILTERED">> "$OUTPUT_FILE"
+printf "%-20s %-10s %-10s\n" "SCRIPT" "RESULT"
+echo -e "SCRIPT RESULT">> "$OUTPUT_FILE"
 for EZTRACEPYTHON_TESTING in "${EZTRACEPYTHON_TESTING_LIST[@]}"; do
-    file_without_filter="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITHOUT_FILTERING_${SCRIPT_NAME}.txt"
-    file_with_filter="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITH_FILTERING_${SCRIPT_NAME}.txt"
+    file="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITHOUT_FILTERING_${SCRIPT_NAME}.txt"
+    result=$(convert_to_seconds "$(grep "real" "$file" | awk '{print $2}')")
 
-    if [ ! -e "$file_without_filter" ] || [ ! -e "$file_with_filter" ]; then
-        echo "[ERROR] In $0, one or both of the following files do not exist: "
-        echo "$file_without_filter"
-        echo "$file_with_filter"
-        exit 1
-    fi
-
-    result_without_filter=$(convert_to_seconds "$(grep "real" "$file_without_filter" | awk '{print $2}')")
-    result_with_filter=$(convert_to_seconds "$(grep "real" "$file_with_filter" | awk '{print $2}')")
-
-    printf "%-20s %-10s %-10s\n" "$EZTRACEPYTHON_TESTING" "${result_without_filter}s" "${result_with_filter}s"
-    echo "$EZTRACEPYTHON_TESTING $result_without_filter $result_with_filter" >> "$OUTPUT_FILE"
+    printf "%-20s %-10s\n" "$EZTRACEPYTHON_TESTING" "${result}s"
+    echo "$EZTRACEPYTHON_TESTING $result" >> "$OUTPUT_FILE"
 done
 
 # COMPUTE THE ADDITIONAL COST PER EVENT
@@ -66,13 +56,12 @@ calculate_overhead() {
     local number_events=$(otf2-print "$file_events" 2>&1 | tail -n +6 | wc -l)
     local overhead_per_event=$(echo "scale=7; $diff / $number_events" | bc)
 
-    printf "%-25s %-30s %-9s\n" "FULL_${FILTERING_STATUS}" "Overhead for ${number_events} events" "${diff}s"
-    printf "%-25s %-30s %-9s\n" "FULL_${FILTERING_STATUS}" "Overhead per event" "${overhead_per_event}s"
+    printf "%-30s %-9s\n" "Overhead for ${number_events} events" "${diff}s"
+    printf "%-30s %-9s\n" "Overhead per event" "${overhead_per_event}s"
 }
 
 echo -e "\e[1;41m\e[1;33m Overhead \e[0m"
 calculate_overhead "WITHOUT_FILTERING"
-calculate_overhead "WITH_FILTERING"
 echo ""
 
 exit 0
