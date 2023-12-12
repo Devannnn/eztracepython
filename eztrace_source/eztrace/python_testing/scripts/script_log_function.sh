@@ -5,7 +5,7 @@ ARGS=""
 script_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")")
 cd "$script_dir"
 
-./script_install.sh
+./campaign1/script_install.sh
 
 export EZTRACEPYTHON_TESTING="DEBUG"
 
