@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # VARIABLES
-SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
+SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many")
 TYPES=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL")
-LOG_DIR="../logs"
+LOG_DIR="./../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 RECAP_TRACE_DIR="$LOG_DIR/recap_trace"
 CAMPAIGN_RESULTS_DIR="$LOG_DIR/campaign_results"

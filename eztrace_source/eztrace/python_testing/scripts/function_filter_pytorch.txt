@@ -1,6 +1,0 @@
-torch.linspace
-torch.sin
-torch.tensor
-torch.linspace.unsqueeze
-torch.nn.Sequential
-torch.nn.MSELoss
