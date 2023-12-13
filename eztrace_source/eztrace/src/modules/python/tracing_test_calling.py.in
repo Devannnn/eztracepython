@@ -4,7 +4,6 @@ import sys
 import ctypes
 import os
 import re
-import importlib
 import importlib.util
 
 # Verify args

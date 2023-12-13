@@ -2,7 +2,6 @@
 # encoding: utf-8
 import sys
 import ctypes
-import importlib
 import importlib.util
 
 # Verify args
@@ -28,8 +27,6 @@ c_trace_lib.eztrace_python_leave.restype = ctypes.c_void_p
 trace_enabled = True
 
 # Define tracer function
-
-
 def tracer(frame, event, arg):
 
     # INSTRUMENTATION

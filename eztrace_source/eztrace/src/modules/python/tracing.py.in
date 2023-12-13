@@ -4,7 +4,6 @@ import sys
 import os
 import re
 import ctypes
-import importlib
 import importlib.util
 
 # Verify args
@@ -76,19 +75,11 @@ def get_module_filter():
 
 
 def get_source_filter():
-    source_filter = os.environ.get("EZTPY_SOURCE_FILTER")
-    if source_filter:
-        return True
-    else:
-        return False
+    return os.environ.get("EZTPY_SOURCE_FILTER")
 
 
 def get_caller_filter():
-    caller_filter = os.environ.get("EZTPY_CALLER_FILTER")
-    if caller_filter:
-        return True
-    else:
-        return False
+    return os.environ.get("EZTPY_CALLER_FILTER")
 
 
 # Get filters
@@ -125,12 +116,12 @@ def filtering(frame, event):
     # source filter
     source_tracing = dic_filter["source"]
     source_module_name = dic_filter["base_module"]
-    if (source_tracing == True and module_name != source_module_name):
+    if (source_tracing and module_name != source_module_name):
         return None
 
     # caller filter
     caller_tracing = dic_filter["caller"]
-    if (caller_tracing == True):
+    if caller_tracing:
         caller_name = frame.f_code.co_filename
         print(caller_name)
 
@@ -150,8 +141,6 @@ def filtering(frame, event):
     return func_name
 
 # Define tracer function
-
-
 def tracer(frame, event, arg):
 
     # FILTERING

@@ -4,7 +4,6 @@ import sys
 import os
 import re
 import ctypes
-import importlib
 import importlib.util
 
 # Verify args
@@ -75,19 +74,11 @@ def get_module_filter():
 
 
 def get_source_filter():
-    source_filter = os.environ.get("EZTPY_SOURCE_FILTER")
-    if source_filter:
-        return 1
-    else:
-        return 0
+    return os.environ.get("EZTPY_SOURCE_FILTER")
 
 
 def get_caller_filter():
-    caller_filter = os.environ.get("EZTPY_CALLER_FILTER")
-    if caller_filter:
-        return 1
-    else:
-        return 0
+    return os.environ.get("EZTPY_CALLER_FILTER")
 
 
 # Get filters
