@@ -25,8 +25,13 @@ DECLARE_CURRENT_MODULE;
 
 #define NAME_SIZE 100
 
-struct frame {
-  // TODO
+struct filters {
+  int function_count;
+  char** functions_filter;
+  int module_count;
+  char** module_filter;
+  int source_filter;
+  int caller_filter;
 };
 
 // Function linked list
@@ -38,6 +43,7 @@ struct Function {
 
 // Head of the linked list
 struct Function* functions = NULL;
+struct filters my_filters;
 
 // Function counter
 int nb_functions = 0;
@@ -78,6 +84,69 @@ void free_list() {
     current = next;
   }
   nb_functions = 0;
+}
+
+void register_filters(const int function_list_size, const char* function_list[],
+                      const int module_list_size, const char* module_list[],
+                      const int source_filter,
+                      const int caller_filter) {
+  // Registers functions filter
+  my_filters.function_count = function_list_size;
+  my_filters.function_filter = malloc(function_list_size * sizeof(char*));
+  if (my_filters.function_filter == NULL) {
+    perror("Failed to allocate memory for the function filter");
+    exit(EXIT_FAILURE);
+  }
+  for (int i = 0; i < function_list_size; i++) {
+    my_filters.function_filter[i] = strdup(function_list[i]);
+    if (my_filters.function_filter[i] == NULL) {
+      perror("Failed to allocate memory for function name");
+      exit(EXIT_FAILURE);
+    }
+  }
+
+  // Registers modules filter
+  my_filters.module_count = module_list_size;
+  my_filters.module_filter = malloc(module_list_size * sizeof(char*));
+  if (my_filters.module_filter == NULL) {
+    perror("Failed to allocate memory for the module filter");
+    exit(EXIT_FAILURE);
+  }
+  for (int i = 0; i < module_list_size; i++) {
+    my_filters.module_filter[i] = strdup(module_list[i]);
+    if (my_filters.module_filter[i] == NULL) {
+      perror("Failed to allocate memory for module name");
+      exit(EXIT_FAILURE);
+    }
+  }
+
+  // Register boolean filters
+  my_filters.source_filter = source_filter;
+  my_filters.caller_filter = caller_filter;
+}
+
+void unregister_filters() {
+  for (int i = 0; i < my_filters.function_count; i++) {
+    free(my_filters.function_filter[i]);
+  }
+  for (int i = 0; i < my_filters.module_count; i++) {
+    free(my_filters.module_filter[i]);
+  }
+  free(my_filters.function_filter);
+  free(my_filters.module_filter);
+}
+
+void print_filters() {
+  printf("%s\n", "Function Filter :");
+  for (int i = 0; i < my_filters.function_count; i++) {
+    puts(my_filters.functions_filter[i]);
+  }
+  printf("%s\n", "Module Filter :");
+  for (int i = 0; i < my_filters.function_count; i++) {
+    puts(my_filters.functions_filter[i]);
+  }
+  printf("Source filter = %d", my_filters.source_filter);
+  printf("Caller filter = %d", my_filters.caller_filter);
 }
 
 void eztrace_python_enter(char* function_name) {
