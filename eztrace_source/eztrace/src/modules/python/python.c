@@ -12,6 +12,7 @@
 #include <eztrace-lib/eztrace.h>
 #include <eztrace-lib/eztrace_module.h>
 #include <otf2/OTF2_AttributeList.h>
+#include <regex.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -24,6 +25,7 @@ static volatile int _python_initialized = 0;
 DECLARE_CURRENT_MODULE;
 
 #define NAME_SIZE 100
+#define LINE_SIZE 1000
 
 struct filters {
   int function_count;
@@ -32,6 +34,7 @@ struct filters {
   char** modules_filter;
   int source_filter;
   int caller_filter;
+  char* source_module_name;
 };
 
 // Function linked list
@@ -86,43 +89,120 @@ void free_list() {
   nb_functions = 0;
 }
 
-void register_filters(const int function_list_size, const char* function_list[],
-                      const int module_list_size, const char* module_list[],
-                      const int source_filter,
-                      const int caller_filter) {
-  // Registers functions filter
+char** read_file_content(char* filename, int* word_count) {
+  FILE* file = fopen(filename, "r");
+  if (file == NULL) {
+    perror("Error opening file");
+    exit(EXIT_FAILURE);
+  }
+
+  int array_size = 10;
+  char** words = (char**)malloc(array_size * sizeof(char*));
+  if (words == NULL) {
+    perror("Failed to allocate memory for words");
+    exit(EXIT_FAILURE);
+  }
+  *word_count = 0;
+  char line[LINE_SIZE];
+
+  while (fgets(line, sizeof(line), file) != NULL) {
+    char* token = strtok(line, " \t\n");
+
+    while (token != NULL) {
+      if (*word_count >= array_size) {
+        array_size *= 2;
+        char** temp = (char**)realloc(words, array_size * sizeof(char*));
+        if (temp == NULL) {
+          perror("Failed to reallocate memory for words");
+          for (int i = 0; i < *word_count; i++) {
+            free(words[i]);
+          }
+          free(words);
+          exit(EXIT_FAILURE);
+        }
+        words = temp;
+      }
+      words[*word_count] = strndup(token, NAME_SIZE);
+      (*word_count)++;
+      token = strtok(NULL, " \t\n");
+    }
+  }
+  fclose(file);
+  return words;
+}
+
+char** get_filter_from_env(char* env_name, int* word_count) {
+  char* env_value = getenv(env_name);
+  if (env_value) {
+    // If the env variable is a filename
+    const char* pattern = "\\b\\S*\\.txt\\b";
+    regex_t regex;
+    if (regcomp(&regex, pattern, REG_EXTENDED) != 0) {
+      perror("Failed to compile regex pattern\n");
+      exit(EXIT_FAILURE);
+    }
+    regmatch_t match;
+    if (regexec(&regex, env_value, 1, &match, 0) == 0) {
+      char** content = read_file_content(env_value, word_count);
+      return content;
+    } else {
+      // If the env variable is a string
+      int array_size = 10;
+      char** content = (char**)malloc(array_size * sizeof(char*));
+      if (content == NULL) {
+        perror("Failed to allocate mempry for words");
+        exit(EXIT_FAILURE);
+      }
+      *word_count = 0;
+      char* token = strtok(env_value, " ");
+      while (token != NULL) {
+        if (*word_count >= array_size) {
+          array_size *= 2;
+          char** temp = realloc(content, array_size * sizeof(char*));
+          if (temp == NULL) {
+            perror("Failed to reallocate memory for words");
+            for (int i = 0; i < *word_count; i++) {
+              free(content[i]);
+            }
+            free(content);
+            exit(EXIT_FAILURE);
+          }
+          content = temp;
+        }
+        content[*word_count] = strndup(token, NAME_SIZE);
+        token = strtok(NULL, " ");
+        word_count++;
+      }
+      return content;
+    }
+  } else {
+    return NULL;
+  }
+}
+
+void register_filters(char* source_module_name) {
+  int function_list_size = -1;
+  char** function_list = get_filter_from_env("EZTPY_FUNCTION_FILTER", &function_list_size);
+  int module_list_size = -1;
+  char** module_list = get_filter_from_env("EZTPY_MODULE_FILTER", &module_list_size);
+  char* source_filter_str = getenv("EZTPY_SOURCE_FILTER");
+  int source_filter = -1;
+  if (source_filter_str) {
+    source_filter = atoi(source_filter_str);
+  }
+  char* caller_filter_str = getenv("EZTPY_CALLER_FILTER");
+  int caller_filter = -1;
+  if (caller_filter_str) {
+    caller_filter = atoi(caller_filter_str);
+  }
+
   my_filters.function_count = function_list_size;
-  my_filters.functions_filter = malloc(function_list_size * sizeof(char*));
-  if (my_filters.functions_filter == NULL) {
-    perror("Failed to allocate memory for the function filter");
-    exit(EXIT_FAILURE);
-  }
-  for (int i = 0; i < function_list_size; i++) {
-    my_filters.functions_filter[i] = strdup(function_list[i]);
-    if (my_filters.functions_filter[i] == NULL) {
-      perror("Failed to allocate memory for function name");
-      exit(EXIT_FAILURE);
-    }
-  }
-
-  // Registers modules filter
+  my_filters.functions_filter = function_list;
   my_filters.module_count = module_list_size;
-  my_filters.modules_filter = malloc(module_list_size * sizeof(char*));
-  if (my_filters.modules_filter == NULL) {
-    perror("Failed to allocate memory for the module filter");
-    exit(EXIT_FAILURE);
-  }
-  for (int i = 0; i < module_list_size; i++) {
-    my_filters.modules_filter[i] = strdup(module_list[i]);
-    if (my_filters.modules_filter[i] == NULL) {
-      perror("Failed to allocate memory for module name");
-      exit(EXIT_FAILURE);
-    }
-  }
-
-  // Register boolean filters
+  my_filters.modules_filter = module_list;
   my_filters.source_filter = source_filter;
   my_filters.caller_filter = caller_filter;
+  my_filters.source_module_name = source_module_name;
 }
 
 void unregister_filters() {
@@ -138,15 +218,86 @@ void unregister_filters() {
 
 void print_filters() {
   printf("%s\n", "Function Filter :");
-  for (int i = 0; i < my_filters.function_count; i++) {
-    puts(my_filters.functions_filter[i]);
+  if (my_filters.function_count == -1) {
+    printf("%s", "No function filter set up.");
+  } else {
+    for (int i = 0; i < my_filters.function_count; i++) {
+      puts(my_filters.functions_filter[i]);
+    }
   }
   printf("%s\n", "Module Filter :");
-  for (int i = 0; i < my_filters.module_count; i++) {
-    puts(my_filters.modules_filter[i]);
+  if (my_filters.module_count == -1) {
+    printf("%s\n", "No module filter set up.");
+  } else {
+    for (int i = 0; i < my_filters.module_count; i++) {
+      puts(my_filters.modules_filter[i]);
+    }
   }
-  printf("Source filter = %d", my_filters.source_filter);
-  printf("Caller filter = %d", my_filters.caller_filter);
+  if (my_filters.source_filter == -1) {
+    printf("%s\n", "No source filter set up.");
+  } else {
+    printf("Source filter = %d", my_filters.source_filter);
+  }
+  if (my_filters.caller_filter == -1) {
+    printf("%s\n", "No caller filter set up.");
+  } else {
+    printf("Caller filter = %d", my_filters.caller_filter);
+  }
+}
+
+int filter_function(char* func_name) {
+  if (my_filters.function_count == -1) {
+    return 0;
+  }
+  for (int i = 0; i < my_filters.function_count; i++) {
+    if (strcmp(func_name, my_filters.functions_filter[i]) == 0) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+int filter_module(char* module_name) {
+  if (my_filters.module_count == -1) {
+    return 0;
+  }
+  for (int i = 0; i < my_filters.module_count; i++) {
+    if (strcmp(module_name, my_filters.modules_filter[i]) == 0) {
+      return 0;
+    }
+  }
+  return 1;
+}
+
+int filtering_in_c(char* event, char* module_name, char* func_name) {
+  // events filter
+  if ((strcmp(event, "call") == 0) && (strcmp(event, "return") == 0)) {
+    return 1;
+  }
+  // importlib filter
+  if (strncmp(module_name, "importlib", strlen("importlib")) == 0) {
+    return 1;
+  }
+  // write filter
+  if (strcmp(func_name, "write") == 0) {
+    return 1;
+  }
+  // source filter
+  if (((my_filters.source_filter) == 0) && (strcmp(module_name, my_filters.source_module_name) != 0)) {
+    return 1;
+  }
+  // function filter
+  if (filter_function(func_name) == 1) {
+    return 1;
+  }
+
+  // module filter
+  if (filter_module(module_name) == 1) {
+    return 1;
+  }
+
+  // Not filtered
+  return 0;
 }
 
 void eztrace_python_enter(char* function_name) {
@@ -189,37 +340,4 @@ static void _python_init(void) {
   EZT_REGISTER_MODULE(python, "Module for python functions",
                       init_python, finalize_python);
   eztrace_log(dbg_lvl_debug, "eztrace_pythonconstructor ends\n");
-}
-
-int filter_function(char* func_name, char* functions_to_trace[], int length_functions_to_trace) {
-  if (length_functions_to_trace == 0) {
-    return 0;
-  }
-  for (int i = 0; i < length_functions_to_trace; ++i) {
-    if (strcmp(func_name, functions_to_trace[i]) == 0) {
-      return 0;
-    }
-  }
-  return 1;
-}
-
-int filtering_in_c(char* event, char* module_name, char* func_name, int use_source_only, char* source_module_name, char** functions_to_trace, int length_functions_to_trace) {
-  // events filter
-  if ((strcmp(event, "call") != 0) && (strcmp(event, "return") != 0)) {
-    return 1;
-  }
-  // importlib filter
-  if (strncmp(module_name, "importlib", strlen("importlib"))) {
-    return 1;
-  }
-  // write filter
-  if (strcmp(func_name, "write") == 0) {
-    return 1;
-  }
-  // source filter
-  if ((use_source_only != 0) && (strcmp(module_name, source_module_name) != 0)) {
-    return 1;
-  }
-  // module filter
-  return filter_function(func_name, functions_to_trace, length_functions_to_trace);
 }

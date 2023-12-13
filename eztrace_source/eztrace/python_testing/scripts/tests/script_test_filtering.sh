@@ -5,6 +5,7 @@ NB_MENTIONS_A=$((NB_EXEC * 2))
 NB_MENTIONS_B=$((NB_EXEC * NB_EXEC_INSIDE * 2))
 TOTAL_MENTIONS=$((NB_MENTIONS_A + NB_MENTIONS_B + 2))
 
+export EZTRACEPYTHON_TESTING=FILTERING_C
 script_dir=$(realpath "$(dirname "${BASH_SOURCE[0]}")")
 cd "$script_dir"
 
@@ -12,7 +13,7 @@ echo -e "\e[1;44m  \e[1;33m ====================================================
 echo -e "\e[1;44m  \e[1;33m ===                      INSTALLING                         === \e[0m "
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
 
-./../campaign1/script_install.sh
+./../tools/script_install.sh
 
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
 echo -e "\e[1;44m  \e[1;33m ===               TESTING simple_calls_many                 === \e[0m "

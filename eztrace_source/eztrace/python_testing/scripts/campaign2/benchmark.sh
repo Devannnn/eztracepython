@@ -40,5 +40,6 @@ if ! { time ./../../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR
     echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
     exit 1
 fi
+unset EZTRACEPYTHON_TESTING
 unset EZTPY_FUNCTION_FILTER
 

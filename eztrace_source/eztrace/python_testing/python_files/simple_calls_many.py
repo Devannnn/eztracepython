@@ -1,10 +1,12 @@
 import sys
 NB_EXEC = 20000
 NB_EXEC_INSIDE = 200
+# NB_EXEC = 10
+# NB_EXEC_INSIDE = 2
 sum_a = 0
 sum_b = 0
-arg1=5
-arg2=3
+arg1 = 5
+arg2 = 3
 
 
 def b(arg):
