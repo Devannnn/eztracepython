@@ -20,7 +20,7 @@ if not os.path.exists(data_file):
 
 # VARIABLES
 CAMPAIGN_RESULTS="../../logs/campaign_results"
-title = f'Répartition du temps d\'exécution du script {script_name}'
+title = f'Temps d\'exécution du script {script_name}'
 xlabel = 'Nom du script'
 ylabel = 'Temps (s)'
 

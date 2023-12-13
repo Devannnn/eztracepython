@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # VARIABLES
-SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many")
+SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
 TYPES=("PYTHON" "CALLING" "INSTRUMENTATION" "FILTERING" "FULL")
 LOG_DIR="./../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
