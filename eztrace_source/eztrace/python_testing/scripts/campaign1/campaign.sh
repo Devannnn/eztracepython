@@ -10,7 +10,7 @@ CAMPAIGN_RESULTS_DIR="$LOG_DIR/campaign_results"
 DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # CLEAN INSTALL
-./../tools/script_install.sh > /dev/null
+./../tools/script_install.sh > /dev/null 2> /dev/null
 mkdir -p $TIMES_TRACE_DIR
 mkdir -p $RECAP_TRACE_DIR
 mkdir -p $CAMPAIGN_RESULTS_DIR
