@@ -2,7 +2,7 @@
 
 # VARIABLES
 SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
-TYPES=("TIMERS")
+TYPES=("FILTERING_PYTHON_TIMERS")
 LOG_DIR="./../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 RECAP_TRACE_DIR="$LOG_DIR/recap_trace"
