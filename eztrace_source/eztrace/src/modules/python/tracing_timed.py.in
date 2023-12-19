@@ -3,6 +3,7 @@
 import sys
 import os
 import re
+import time
 import ctypes
 import importlib.util
 
@@ -140,21 +141,35 @@ def filtering(frame, event):
     # return if not filtered
     return func_name
 
+# Define timer
+call_to_c_timer = 0
+convert_timer = 0
+
 # Define tracer function
-
-
 def tracer(frame, event, arg):
+    global call_to_c_timer
+    global convert_timer
 
     # FILTERING
     func_name = filtering(frame, event)
     if func_name is None:
         return None
 
+    # ENCODING
+    start_time = time.time()
+    func_name_encode = func_name.encode('utf-8')
+    end_time = time.time()
+    convert_timer += end_time - start_time
+
     # TRACING
+    start_time = time.time()
     if (event == 'call'):
-        c_trace_lib.eztrace_python_enter(func_name.encode('utf-8'))
+        c_trace_lib.eztrace_python_enter(func_name_encode)
     if (event == 'return'):
-        c_trace_lib.eztrace_python_leave(func_name.encode('utf-8'))
+        c_trace_lib.eztrace_python_leave(func_name_encode)
+    end_time = time.time()
+    call_to_c_timer += end_time - start_time
+
     return tracer
 
 
@@ -169,3 +184,11 @@ spec.loader.exec_module(foo)
 sys.settrace(None)
 c_trace_lib.free_list()
 c_trace_lib.print_timers()
+
+script_name = os.path.splitext(os.path.basename(python_file))[0]
+logs_directory = os.path.abspath('../../logs/times_trace')
+file_path = os.path.join(logs_directory, f'C_CALL_{script_name}.txt')
+with open(file_path, 'w') as file:
+    # Write the values to the file
+    file.write(f'convert_timer: {convert_timer}\n')
+    file.write(f'call_to_c_timer: {call_to_c_timer}\n')
