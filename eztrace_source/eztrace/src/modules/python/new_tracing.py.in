@@ -30,25 +30,23 @@ c_trace_lib.register_filters.restype = ctypes.c_void_p
 c_trace_lib.register_filters(source_module_name.encode('utf-8'))
 
 # Define tracer function
-
-
 def tracer(frame, event, arg):
 
-    # FILTERING
-    module_name = frame.f_globals.get('__name__', "")
-    func_name = frame.f_code.co_name
+    # ENCODING
+    event_encode = event.encode('utf-8')
+    module_name_encode = frame.f_globals.get('__name__', "").encode('utf-8')
+    func_name_encode = frame.f_code.co_name.encode('utf-8')
 
-    res = c_trace_lib.filtering_in_c(event.encode('utf-8'),
-                                     module_name.encode('utf-8'),
-                                     func_name.encode('utf-8'),)
+    # FILTERING
+    res = c_trace_lib.filtering_in_c(event_encode,module_name_encode,func_name_encode)
     if res == 1:
         return None
 
     # TRACING
     if (event == 'call'):
-        c_trace_lib.eztrace_python_enter(func_name.encode('utf-8'))
+        c_trace_lib.eztrace_python_enter(func_name_encode)
     if (event == 'return'):
-        c_trace_lib.eztrace_python_leave(func_name.encode('utf-8'))
+        c_trace_lib.eztrace_python_leave(func_name_encode)
     return tracer
 
 
