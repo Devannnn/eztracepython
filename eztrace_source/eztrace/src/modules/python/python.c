@@ -37,6 +37,18 @@ struct filters {
   char* source_module_name;
 };
 
+struct timers {
+  clock_t search_function_timer;
+  clock_t register_filters_timer;
+  clock_t eztrace_python_enter_timer;
+  clock_t eztrace_python_leave_timer;
+};
+
+struct time_calc {
+  clock_t begin;
+  clock_t end;
+};
+
 // Function linked list
 struct Function {
   int id;
@@ -47,6 +59,10 @@ struct Function {
 // Head of the linked list
 struct Function* functions = NULL;
 struct filters my_filters;
+struct timers my_timers = {0, 0, 0, 0};
+struct time_calc timer_calc_0 = {0, 0};
+struct time_calc timer_calc_1 = {0, 0};
+int timer_enabled = 0;
 
 // Function counter
 int nb_functions = 0;
@@ -66,6 +82,9 @@ void add_function(const char* name) {
 
 // Search for a function by name in the linked list
 int search_function(const char* name) {
+  if (timer_enabled) {
+    timer_calc_0.begin = clock();
+  }
   struct Function* current = functions;
   while (current != NULL) {
     if (strcmp(current->name, name) == 0) {
@@ -76,6 +95,10 @@ int search_function(const char* name) {
   }
   // Name not found in the list, register
   add_function(name);
+  if (timer_enabled) {
+    timer_calc_0.end = clock();
+    my_timers.search_function_timer += (timer_calc_0.end - timer_calc_0.begin);
+  }
   return functions->id;
 }
 
@@ -181,6 +204,10 @@ char** get_filter_from_env(char* env_name, int* word_count) {
 }
 
 void register_filters(char* source_module_name) {
+  if (timer_enabled) {
+    timer_calc_0.begin = clock();
+  }
+
   int function_list_size = -1;
   char** function_list = get_filter_from_env("EZTPY_FUNCTION_FILTER", &function_list_size);
   int module_list_size = -1;
@@ -203,6 +230,11 @@ void register_filters(char* source_module_name) {
   my_filters.source_filter = source_filter;
   my_filters.caller_filter = caller_filter;
   my_filters.source_module_name = source_module_name;
+
+  if (timer_enabled) {
+    timer_calc_0.end = clock();
+    my_timers.register_filters_timer += (timer_calc_0.end - timer_calc_0.begin);
+  }
 }
 
 void unregister_filters() {
@@ -245,6 +277,13 @@ void print_filters() {
   }
 }
 
+void print_timers() {
+  printf("eztrace_python_enter: %f seconds\n", (double)my_timers.eztrace_python_enter_timer / CLOCKS_PER_SEC);
+  printf("eztrace_python_leave: %f seconds\n", (double)my_timers.eztrace_python_leave_timer / CLOCKS_PER_SEC);
+  printf("search_function: %f seconds\n", (double)my_timers.search_function_timer / CLOCKS_PER_SEC);
+  printf("register_filters: %f seconds\n", (double)my_timers.register_filters_timer / CLOCKS_PER_SEC);
+}
+
 int filter_function(char* func_name) {
   if (my_filters.function_count == -1) {
     return 0;
@@ -270,6 +309,7 @@ int filter_module(char* module_name) {
 }
 
 int filtering_in_c(char* event, char* module_name, char* func_name) {
+
   // events filter
   if ((strcmp(event, "call") == 0) && (strcmp(event, "return") == 0)) {
     return 1;
@@ -301,19 +341,33 @@ int filtering_in_c(char* event, char* module_name, char* func_name) {
 }
 
 void eztrace_python_enter(char* function_name) {
+  if (timer_enabled) {
+    timer_calc_1.begin = clock();
+  }
   int function_id = search_function(function_name);
   EZT_OTF2_EvtWriter_Enter(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
                            function_id);
+  if (timer_enabled) {
+    timer_calc_1.end = clock();
+    my_timers.eztrace_python_enter_timer += (timer_calc_1.end - timer_calc_1.begin);
+  }
 }
 
 void eztrace_python_leave(char* function_name) {
+  if (timer_enabled) {
+    timer_calc_1.begin = clock();
+  }
   int function_id = search_function(function_name);
   EZT_OTF2_EvtWriter_Leave(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
                            function_id);
+  if (timer_enabled) {
+    timer_calc_1.end = clock();
+    my_timers.eztrace_python_leave_timer += (timer_calc_1.end - timer_calc_1.begin);
+  }
 }
 
 PPTRACE_START_INTERCEPT_FUNCTIONS(python)
@@ -336,6 +390,10 @@ static void finalize_python() {
 
 static void _python_init(void) __attribute__((constructor));
 static void _python_init(void) {
+  char* timer_str = getenv("EZTRACEPYTHON_TESTING");
+  if (timer_str && strcmp(timer_str, "TIMERS") == 0) {
+    timer_enabled = 1;
+  }
   eztrace_log(dbg_lvl_debug, "eztrace_python constructor starts\n");
   EZT_REGISTER_MODULE(python, "Module for python functions",
                       init_python, finalize_python);
