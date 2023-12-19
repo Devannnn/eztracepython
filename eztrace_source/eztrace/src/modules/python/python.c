@@ -49,6 +49,11 @@ struct time_calc {
   clock_t end;
 };
 
+struct event_tuple {
+  char* event_type;
+  char* function_name;
+};
+
 // Function linked list
 struct Function {
   int id;
@@ -373,6 +378,19 @@ int filtering_in_c(char* event, char* module_name, char* func_name) {
     eztrace_python_leave(func_name);
   }
   return 0;
+}
+
+void process_batch(struct event_tuple* event_tuple_list, int event_tuple_list_size) {
+  for (int i = 0; i < event_tuple_list_size; i++) {
+    if (strcmp(event_tuple_list[i].event_type, "call") == 0) {
+      eztrace_python_enter(event_tuple_list[i].function_name);
+    } else if (strcmp(event_tuple_list[i].event_type, "return") == 0) {
+      eztrace_python_leave(event_tuple_list[i].function_name);
+    } else {
+      perror("Event type not recognized");
+      exit(EXIT_FAILURE);
+    }
+  }
 }
 
 PPTRACE_START_INTERCEPT_FUNCTIONS(python)
