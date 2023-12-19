@@ -308,6 +308,36 @@ int filter_module(char* module_name) {
   return 1;
 }
 
+void eztrace_python_enter(char* function_name) {
+  if (timer_enabled) {
+    timer_calc_1.begin = clock();
+  }
+  int function_id = search_function(function_name);
+  EZT_OTF2_EvtWriter_Enter(evt_writer,
+                           NULL,
+                           ezt_get_timestamp(),
+                           function_id);
+  if (timer_enabled) {
+    timer_calc_1.end = clock();
+    my_timers.eztrace_python_enter_timer += (timer_calc_1.end - timer_calc_1.begin);
+  }
+}
+
+void eztrace_python_leave(char* function_name) {
+  if (timer_enabled) {
+    timer_calc_1.begin = clock();
+  }
+  int function_id = search_function(function_name);
+  EZT_OTF2_EvtWriter_Leave(evt_writer,
+                           NULL,
+                           ezt_get_timestamp(),
+                           function_id);
+  if (timer_enabled) {
+    timer_calc_1.end = clock();
+    my_timers.eztrace_python_leave_timer += (timer_calc_1.end - timer_calc_1.begin);
+  }
+}
+
 int filtering_in_c(char* event, char* module_name, char* func_name) {
 
   // events filter
@@ -337,37 +367,12 @@ int filtering_in_c(char* event, char* module_name, char* func_name) {
   }
 
   // Not filtered
+  if (strcmp(event, "call") == 0) {
+    eztrace_python_enter(func_name);
+  } else if (strcmp(event, "return") == 0) {
+    eztrace_python_leave(func_name);
+  }
   return 0;
-}
-
-void eztrace_python_enter(char* function_name) {
-  if (timer_enabled) {
-    timer_calc_1.begin = clock();
-  }
-  int function_id = search_function(function_name);
-  EZT_OTF2_EvtWriter_Enter(evt_writer,
-                           NULL,
-                           ezt_get_timestamp(),
-                           function_id);
-  if (timer_enabled) {
-    timer_calc_1.end = clock();
-    my_timers.eztrace_python_enter_timer += (timer_calc_1.end - timer_calc_1.begin);
-  }
-}
-
-void eztrace_python_leave(char* function_name) {
-  if (timer_enabled) {
-    timer_calc_1.begin = clock();
-  }
-  int function_id = search_function(function_name);
-  EZT_OTF2_EvtWriter_Leave(evt_writer,
-                           NULL,
-                           ezt_get_timestamp(),
-                           function_id);
-  if (timer_enabled) {
-    timer_calc_1.end = clock();
-    my_timers.eztrace_python_leave_timer += (timer_calc_1.end - timer_calc_1.begin);
-  }
 }
 
 PPTRACE_START_INTERCEPT_FUNCTIONS(python)
