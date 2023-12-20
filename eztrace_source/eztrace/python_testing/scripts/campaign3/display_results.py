@@ -26,7 +26,7 @@ dataframe = pd.read_csv(data_file, sep='\s+', skiprows=1, names=['PART', 'OVERHE
 plt.figure(figsize=(8, 8)) 
 plt.pie(dataframe['OVERHEAD'], labels=dataframe['PART'], autopct='%1.1f%%', startangle=140)
 plt.suptitle(TITLE, y=0.05, va='bottom')
-plt.legend(dataframe['PART'] + ': ' + dataframe['OVERHEAD'].astype(str), title="Duration (in seconds)", loc='lower right', bbox_to_anchor=(0.45, 1))
+plt.legend(dataframe['PART'] + ': ' + dataframe['OVERHEAD'].astype(str), title="Duration (in seconds)", loc='lower right', bbox_to_anchor=(0.45, 0.89))
 
 # SAVE
 output_file = f'{CAMPAIGN_RESULTS}/result_{script_name}.png'
