@@ -49,6 +49,11 @@ echo -e "You can find you results under ${LOG_DIR} \n"
 for script_name in "${SCRIPTS_TO_TEST[@]}"; do
     output_file="${RECAP_TRACE_DIR}/${script_name}_${DATETIME}.txt"
     ./extract_results.sh $script_name $output_file | tee "${CAMPAIGN_RESULTS_DIR}/result_${script_name}.txt"
+    python3 display_results.py $script_name $output_file
+done
+
+for script in "${SCRIPTS_TO_TEST[@]}"; do
+    xdg-open "${CAMPAIGN_RESULTS_DIR}/result_${script}.png" &
 done
 
 # END THE CAMPAIGN

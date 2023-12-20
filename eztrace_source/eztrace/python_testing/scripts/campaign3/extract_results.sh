@@ -33,12 +33,13 @@ eztrace_overhead=$(echo "$eztrace_python_enter + $eztrace_python_leave" | bc)
 
 FILE="${TIMES_TRACE_DIR}/C_CALL_${SCRIPT_NAME}.txt"
 conversion_overhead=$(grep "convert_timer" "$FILE" | awk '{print $2}')
-call_to_c_overhead=$(grep "call_to_c_timer" "$FILE" | awk '{print $2}')
+c_part_overhead=$(grep "call_to_c_timer" "$FILE" | awk '{print $2}')
+call_to_c_overhead=$(echo "$c_part_overhead - $eztrace_overhead" | bc)
 
-echo "execution_time" $execution_time
-echo "eztrace_overhead" $eztrace_overhead
-echo "conversion_overhead" $conversion_overhead
-echo "call_to_c_overhead" $call_to_c_overhead
-echo ""
+python_time=$(echo "$execution_time - $c_part_overhead" | bc)
+echo -e "PART OVERHEAD"> "$OUTPUT_FILE"
+echo -e "python_time" $python_time>> "$OUTPUT_FILE"
+echo -e "call_to_c_overhead" $call_to_c_overhead>> "$OUTPUT_FILE"
+echo -e "eztrace_overhead" $eztrace_overhead>> "$OUTPUT_FILE"
 
 exit 0
