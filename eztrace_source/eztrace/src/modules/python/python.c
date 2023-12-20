@@ -41,6 +41,7 @@ struct filters {
 struct timers {
   double search_function_timer;
   double register_filters_timer;
+  double free_list_timer;
   double eztrace_python_enter_timer;
   double eztrace_python_leave_timer;
 };
@@ -65,7 +66,7 @@ struct Function {
 // Head of the linked list
 struct Function* functions = NULL;
 struct filters my_filters;
-struct timers my_timers = {0, 0, 0, 0};
+struct timers my_timers = {0, 0, 0, 0, 0};
 struct time_calc timer_calc_0;
 struct time_calc timer_calc_1;
 int timer_enabled = 0;
@@ -111,6 +112,9 @@ int search_function(const char* name) {
 }
 
 void free_list() {
+  if (timer_enabled) {
+    gettimeofday(&timer_calc_0.start, NULL);
+  }
   struct Function* current = functions;
   while (current != NULL) {
     struct Function* next = current->next;
@@ -118,6 +122,12 @@ void free_list() {
     current = next;
   }
   nb_functions = 0;
+  if (timer_enabled) {
+    gettimeofday(&timer_calc_0.end, NULL);
+    long seconds = timer_calc_0.end.tv_sec - timer_calc_0.start.tv_sec;
+    long microseconds = timer_calc_0.end.tv_usec - timer_calc_0.start.tv_usec;
+    my_timers.free_list_timer += (seconds + microseconds / 1e6);
+  }
 }
 
 char** read_file_content(char* filename, int* word_count) {
@@ -292,6 +302,7 @@ void print_timers() {
   printf("eztrace_python_leave: %f seconds\n", my_timers.eztrace_python_leave_timer);
   printf("search_function: %f seconds\n", my_timers.search_function_timer);
   printf("register_filters: %f seconds\n", my_timers.register_filters_timer);
+  printf("free_list: %f seconds\n", my_timers.free_list_timer);
 }
 
 int filter_function(char* func_name) {
