@@ -319,10 +319,10 @@ int filter_module(char* module_name) {
 }
 
 void eztrace_python_enter(char* function_name) {
+  int function_id = search_function(function_name);
   if (timer_enabled) {
     gettimeofday(&timer_calc_1.start, NULL);
   }
-  int function_id = search_function(function_name);
   EZT_OTF2_EvtWriter_Enter(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
@@ -336,10 +336,10 @@ void eztrace_python_enter(char* function_name) {
 }
 
 void eztrace_python_leave(char* function_name) {
+  int function_id = search_function(function_name);
   if (timer_enabled) {
     gettimeofday(&timer_calc_1.start, NULL);
   }
-  int function_id = search_function(function_name);
   EZT_OTF2_EvtWriter_Leave(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
