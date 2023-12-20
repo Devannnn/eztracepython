@@ -23,10 +23,11 @@ if not os.path.exists(data_file):
 
 # DISPLAY DATA
 dataframe = pd.read_csv(data_file, sep='\s+', skiprows=1, names=['PART', 'OVERHEAD'])
-plt.figure(figsize=(8, 8)) 
-plt.pie(dataframe['OVERHEAD'], labels=dataframe['PART'], autopct='%1.1f%%', startangle=140)
-plt.suptitle(TITLE, y=0.05, va='bottom')
-plt.legend(dataframe['PART'] + ': ' + dataframe['OVERHEAD'].astype(str), title="Duration (in seconds)", loc='lower right', bbox_to_anchor=(0.45, 0.89))
+plt.figure(figsize=(10, 8)) 
+explode = [0.05 for i in range(len(dataframe['OVERHEAD']))]
+plt.pie(dataframe['OVERHEAD'], labels=dataframe['PART'], autopct='%1.1f%%', startangle=90, explode=explode)
+plt.title(TITLE)
+plt.legend(dataframe['PART'] + ': ' + dataframe['OVERHEAD'].astype(str), title="Duration (in seconds)", loc='lower right', bbox_to_anchor=(0.36, -0.15))
 
 # SAVE
 output_file = f'{CAMPAIGN_RESULTS}/result_{script_name}.png'

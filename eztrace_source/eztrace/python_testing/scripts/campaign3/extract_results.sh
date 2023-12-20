@@ -39,19 +39,22 @@ free_list_overhead=$(grep "free_list" "$FILE" | awk '{print $2}')
 
 ## RETRIEVE PYTHON TIMERS
 FILE="${TIMES_TRACE_DIR}/C_CALL_${SCRIPT_NAME}.txt"
-conversion_overhead=$(grep "convert_timer" "$FILE" | awk '{print $2}')
-c_part_overhead=$(grep "call_to_c_timer" "$FILE" | awk '{print $2}')
+python_conversion_overhead=$(grep "convert_timer" "$FILE" | awk '{print $2}')
+c_part_overhead=$(grep "c_part" "$FILE" | awk '{print $2}')
+python_filtering_overhead=$(grep "filtering_timer" "$FILE" | awk '{print $2}')
 
 ## COMPUTE USEFUL DATA
 full_overhead=$(echo "$execution_time - $vanilla_time" | bc)
-python_overhead=$(echo "$full_overhead - $c_part_overhead" | bc)
+python_remaining_overhead=$(echo "$full_overhead - ($c_part_overhead + $python_conversion_overhead + $python_conversion_overhead)" | bc)
 eztrace_overhead=$(echo "$eztrace_python_enter + $eztrace_python_leave" | bc)
 c_part_except_clib=$(echo "$eztrace_overhead + $search_function_overhead + $register_filters_overhead + $free_list_overhead" | bc)
 clib_overhead=$(echo "$c_part_overhead - $c_part_except_clib" | bc)
 
 # SAVE DATA
 echo -e "PART OVERHEAD"> "$OUTPUT_FILE"
-echo -e "python_overhead" $python_overhead>> "$OUTPUT_FILE"
+echo -e "python_conversion_overhead" $python_conversion_overhead>> "$OUTPUT_FILE"
+echo -e "python_filtering_overhead" $python_filtering_overhead>> "$OUTPUT_FILE"
+echo -e "python_remaining_overhead" $python_remaining_overhead>> "$OUTPUT_FILE"
 echo -e "eztrace_overhead" $eztrace_overhead>> "$OUTPUT_FILE"
 echo -e "clib_overhead" $clib_overhead>> "$OUTPUT_FILE"
 echo -e "search_function_overhead" $search_function_overhead>> "$OUTPUT_FILE"
