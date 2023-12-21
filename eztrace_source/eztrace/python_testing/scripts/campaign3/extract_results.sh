@@ -45,7 +45,7 @@ python_filtering_overhead=$(grep "filtering_timer" "$FILE" | awk '{print $2}')
 
 ## COMPUTE USEFUL DATA
 full_overhead=$(echo "$execution_time - $vanilla_time" | bc)
-python_remaining_overhead=$(echo "$full_overhead - ($c_part_overhead + $python_conversion_overhead + $python_conversion_overhead)" | bc)
+python_remaining_overhead=$(echo "$full_overhead - ($c_part_overhead + $python_conversion_overhead + $python_filtering_overhead)" | bc)
 eztrace_overhead=$(echo "$eztrace_python_enter + $eztrace_python_leave" | bc)
 c_part_except_clib=$(echo "$eztrace_overhead + $search_function_overhead + $register_filters_overhead + $free_list_overhead" | bc)
 clib_overhead=$(echo "$c_part_overhead - $c_part_except_clib" | bc)
