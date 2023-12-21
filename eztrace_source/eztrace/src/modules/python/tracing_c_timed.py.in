@@ -50,8 +50,7 @@ def tracer(frame, event, arg):
 
     # FILTERING & TRACING
     start_time = time.time()
-    res = c_trace_lib.filtering_in_c(
-        event_encode, module_name_encode, func_name_encode)
+    res = c_trace_lib.filtering_in_c(event_encode, module_name_encode, func_name_encode)
     end_time = time.time()
     call_to_c_timer += end_time - start_time
 
@@ -71,6 +70,7 @@ spec.loader.exec_module(foo)
 # Disable tracing and clean C structures
 sys.settrace(None)
 c_trace_lib.free_list()
+c_trace_lib.print_timers()
 
 script_name = os.path.splitext(os.path.basename(python_file))[0]
 logs_directory = os.path.abspath('../../logs/times_trace')
@@ -78,4 +78,4 @@ file_path = os.path.join(logs_directory, f'C_CALL_{script_name}.txt')
 with open(file_path, 'w') as file:
     # Write the values to the file
     file.write(f'convert_timer: {convert_timer}\n')
-    file.write(f'call_to_c_timer: {call_to_c_timer}\n')
+    file.write(f'c_part: {call_to_c_timer}\n')
