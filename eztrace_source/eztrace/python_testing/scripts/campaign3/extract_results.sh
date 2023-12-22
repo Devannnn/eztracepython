@@ -45,20 +45,16 @@ python_filtering_overhead=$(grep "filtering_timer" "$FILE" | awk '{print $2}')
 
 ## COMPUTE USEFUL DATA
 full_overhead=$(echo "$execution_time - $vanilla_time" | bc)
+c_remaining=$(echo "$eztrace_python_enter + $eztrace_python_leave + $search_function_overhead + $register_filters_overhead + $free_list_overhead" | bc)
 python_remaining_overhead=$(echo "$full_overhead - ($c_part_overhead + $python_conversion_overhead + $python_filtering_overhead)" | bc)
-eztrace_overhead=$(echo "$eztrace_python_enter + $eztrace_python_leave" | bc)
-c_part_except_clib=$(echo "$eztrace_overhead + $search_function_overhead + $register_filters_overhead + $free_list_overhead" | bc)
-clib_overhead=$(echo "$c_part_overhead - $c_part_except_clib" | bc)
+clib_overhead=$(echo "$c_part_overhead - $c_remaining" | bc)
 
 # SAVE DATA
 echo -e "PART OVERHEAD"> "$OUTPUT_FILE"
 echo -e "python_conversion_overhead" $python_conversion_overhead>> "$OUTPUT_FILE"
 echo -e "python_filtering_overhead" $python_filtering_overhead>> "$OUTPUT_FILE"
 echo -e "python_remaining_overhead" $python_remaining_overhead>> "$OUTPUT_FILE"
-echo -e "eztrace_overhead" $eztrace_overhead>> "$OUTPUT_FILE"
 echo -e "clib_overhead" $clib_overhead>> "$OUTPUT_FILE"
-echo -e "search_function_overhead" $search_function_overhead>> "$OUTPUT_FILE"
-echo -e "register_filters_overhead" $register_filters_overhead>> "$OUTPUT_FILE"
-echo -e "free_list_overhead" $free_list_overhead>> "$OUTPUT_FILE"
+echo -e "c_remaining" $c_remaining>> "$OUTPUT_FILE"
 
 exit 0

@@ -14,7 +14,8 @@ else:
 
 # VARIABLES
 CAMPAIGN_RESULTS="../../logs/campaign_results"
-TITLE = f'Repartition of the execution time of the script {script_name}'
+TITLE = f'[CAMPAIGN 3] Repartition of the execution time of the script {script_name}'
+COLORS = ['#1976D2', '#D32F2F', '#388E3C', '#7B1FA2', '#FFA000']
 
 # VÉRIFICATION DE L'EXISTENCE DU FICHIER
 if not os.path.exists(data_file):
@@ -25,8 +26,8 @@ if not os.path.exists(data_file):
 dataframe = pd.read_csv(data_file, sep='\s+', skiprows=1, names=['PART', 'OVERHEAD'])
 plt.figure(figsize=(10, 8)) 
 explode = [0.05 for i in range(len(dataframe['OVERHEAD']))]
-plt.pie(dataframe['OVERHEAD'], labels=dataframe['PART'], autopct='%1.1f%%', startangle=90, explode=explode)
-plt.title(TITLE)
+plt.pie(dataframe['OVERHEAD'], labels=dataframe['PART'], autopct='%1.1f%%', startangle=90, explode=explode, colors=COLORS)
+plt.title(TITLE, fontsize=16, fontweight='bold')
 plt.legend(dataframe['PART'] + ': ' + dataframe['OVERHEAD'].astype(str), title="Duration (in seconds)", loc='lower right', bbox_to_anchor=(0.36, -0.15))
 
 # SAVE
