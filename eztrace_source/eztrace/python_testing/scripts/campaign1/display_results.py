@@ -19,7 +19,7 @@ if not os.path.exists(data_file):
 
 # VARIABLES
 CAMPAIGN_RESULTS="./../../logs/campaign_results"
-title = f'Répartition du temps d\'exécution du script {script_name}'
+TITLE = f'[CAMPAIGN 1] Répartition du temps d\'exécution du script {script_name}'
 xlabel = 'Nom du script'
 ylabel = 'Temps (s)'
 
@@ -38,9 +38,9 @@ for i in range(len(df['SCRIPT'])):
 plt.grid(axis='y', linestyle='--', alpha=0.3)
 plt.xlabel(xlabel)
 plt.ylabel(ylabel)
-plt.title(title)
+plt.title(TITLE, fontsize=16, fontweight='bold')
 plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/4)
 
 # SAVE
-output_file = f'{CAMPAIGN_RESULTS}/result_{script_name}.png'
+output_file = f'{CAMPAIGN_RESULTS}/c1_result_{script_name}.png'
 plt.savefig(output_file)
