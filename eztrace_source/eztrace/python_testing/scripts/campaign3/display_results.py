@@ -31,5 +31,5 @@ plt.title(TITLE, fontsize=16, fontweight='bold')
 plt.legend(dataframe['PART'] + ': ' + dataframe['OVERHEAD'].astype(str), title="Duration (in seconds)", loc='lower right', bbox_to_anchor=(0.36, -0.15))
 
 # SAVE
-output_file = f'{CAMPAIGN_RESULTS}/result_{script_name}.png'
+output_file = f'{CAMPAIGN_RESULTS}/c3_result_{script_name}.png'
 plt.savefig(output_file)

@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # VARIABLES
-SCRIPTS_TO_TEST=("numpy_nn")
+SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
 TYPES=("PYTHON" "FILTERING_PYTHON_TIMERS")
 LOG_DIR="./../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
@@ -53,7 +53,7 @@ for script_name in "${SCRIPTS_TO_TEST[@]}"; do
 done
 
 for script in "${SCRIPTS_TO_TEST[@]}"; do
-    xdg-open "${CAMPAIGN_RESULTS_DIR}/result_${script}.png" &
+    xdg-open "${CAMPAIGN_RESULTS_DIR}/c3_result_${script}.png" &
 done
 
 # END THE CAMPAIGN
