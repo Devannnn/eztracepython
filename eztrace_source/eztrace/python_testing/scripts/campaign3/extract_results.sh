@@ -51,10 +51,10 @@ clib_overhead=$(echo "$c_part_overhead - $c_remaining" | bc)
 
 # SAVE DATA
 echo -e "PART OVERHEAD"> "$OUTPUT_FILE"
-echo -e "python_conversion_overhead" $python_conversion_overhead>> "$OUTPUT_FILE"
-echo -e "python_filtering_overhead" $python_filtering_overhead>> "$OUTPUT_FILE"
-echo -e "python_remaining_overhead" $python_remaining_overhead>> "$OUTPUT_FILE"
-echo -e "clib_overhead" $clib_overhead>> "$OUTPUT_FILE"
-echo -e "c_remaining" $c_remaining>> "$OUTPUT_FILE"
+echo -e "Python_Conversion" $python_conversion_overhead>> "$OUTPUT_FILE"
+echo -e "Python_Filtering" $python_filtering_overhead>> "$OUTPUT_FILE"
+echo -e "Python_Remaining" $python_remaining_overhead>> "$OUTPUT_FILE"
+echo -e "Call_from_Python_to_C" $clib_overhead>> "$OUTPUT_FILE"
+echo -e "C_Part" $c_remaining>> "$OUTPUT_FILE"
 
 exit 0
