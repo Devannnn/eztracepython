@@ -123,7 +123,6 @@ def filtering(frame, event):
     caller_tracing = dic_filter["caller"]
     if caller_tracing:
         caller_name = frame.f_code.co_filename
-        print(caller_name)
 
     # function filter
     functions_to_trace = dic_filter["functions"]
@@ -141,6 +140,8 @@ def filtering(frame, event):
     return func_name
 
 # Define tracer function
+
+
 def tracer(frame, event, arg):
 
     # FILTERING
