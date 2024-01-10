@@ -39,7 +39,7 @@ configure_file(tracing_c.py.in tracing_c.py @ONLY)
 configure_file(tracing_c_batch.py.in tracing_c_batch.py @ONLY)
 configure_file(tracing_timed.py.in tracing_timed.py @ONLY)
 configure_file(tracing_c_timed.py.in tracing_c_timed.py @ONLY)
-
+configure_file(tracing_batch_processing.py.in tracing_batch_processing.py @ONLY)
 
 
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_filtering.py
@@ -57,4 +57,6 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_c_batch.py
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_timed.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_c_timed.py
+      DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_batch_processing.py.in
       DESTINATION ${CMAKE_INSTALL_BINDIR})
