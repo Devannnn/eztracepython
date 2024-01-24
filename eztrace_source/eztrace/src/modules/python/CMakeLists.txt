@@ -58,5 +58,5 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_timed.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_c_timed.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_batch_processing.py.in
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_batch_processing.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
