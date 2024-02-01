@@ -13,7 +13,7 @@ else:
 
 # Load the eztracepython module
 eztpy_module_name = "eztracepython"
-libdir = "@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@/libeztrace-python.so"
+libdir = "@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@/libeztrace-python-new.so"
 eztpy_spec = importlib.util.spec_from_file_location(eztpy_module_name, libdir)
 eztpy_module = importlib.util.module_from_spec(eztpy_spec)
 sys.modules[eztpy_module_name] = eztpy_module
