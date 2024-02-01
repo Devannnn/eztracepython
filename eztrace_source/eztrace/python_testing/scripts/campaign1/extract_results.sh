@@ -31,13 +31,18 @@ convert_to_seconds() {
 echo -e "\e[1;42m\e[1;33m Results for ${SCRIPT_NAME}.py \e[0m"
 echo -e "\e[1;41m\e[1;33m Performance \e[0m"
 echo "${SCRIPT_NAME}.py" >> "$OUTPUT_FILE"
-printf "%-20s %-10s %-10s\n" "SCRIPT" "RESULT"
+printf "%-20s %-10s %-10s\n" "SCRIPT" "RESULT" "INCREASE"
 echo -e "SCRIPT RESULT">> "$OUTPUT_FILE"
+previous_value=0
+percentage_increase=0
 for EZTRACEPYTHON_TESTING in "${EZTRACEPYTHON_TESTING_LIST[@]}"; do
     file="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITHOUT_FILTERING_${SCRIPT_NAME}.txt"
     result=$(convert_to_seconds "$(grep "real" "$file" | awk '{print $2}')")
-
-    printf "%-20s %-10s\n" "$EZTRACEPYTHON_TESTING" "${result}s"
+    if [ $(echo "$previous_value != 0" | bc) -eq 1 ]; then
+        percentage_increase=$(echo "scale=2; (($result - $previous_value) / $previous_value) * 100" | bc)
+    fi
+    previous_value=$result
+    printf "%-20s %-10s %-10s\n" "$EZTRACEPYTHON_TESTING" "${result}s" "${percentage_increase}%"
     echo "$EZTRACEPYTHON_TESTING $result" >> "$OUTPUT_FILE"
 done
 
