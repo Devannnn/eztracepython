@@ -1,5 +1,26 @@
+find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
+include_directories(${Python3_INCLUDE_DIRS})
+
+add_library(eztrace-python-new SHARED
+  eztrace_python.c
+)
+
+target_link_libraries(eztrace-python-new
+  PRIVATE
+    dl
+    eztrace-core
+    eztrace-lib
+    eztrace-instrumentation
+    ${Python3_LIBRARIES}
+)
+
+target_include_directories(eztrace-python-new
+  PRIVATE
+  ${CMAKE_SOURCE_DIR}/src/core/include/eztrace-core/
+)
+
 add_library(eztrace-python SHARED
-  python.c
+  eztrace_python.c
 )
 
 target_link_libraries(eztrace-python
@@ -8,6 +29,7 @@ target_link_libraries(eztrace-python
     eztrace-core
     eztrace-lib
     eztrace-instrumentation
+    ${Python3_LIBRARIES}
 )
 
 target_include_directories(eztrace-python
@@ -17,16 +39,20 @@ target_include_directories(eztrace-python
 
 #---------------------------------------------
 
+install(TARGETS eztrace-python-new
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
 install(TARGETS eztrace-python
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
-# Configure the Python script
+# Configure and install the Python script
 configure_file(tracing.py.in tracing.py @ONLY)
-
-# Install the Python script
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing.py
         DESTINATION ${CMAKE_INSTALL_BINDIR})
 
@@ -40,8 +66,6 @@ configure_file(tracing_c_batch.py.in tracing_c_batch.py @ONLY)
 configure_file(tracing_timed.py.in tracing_timed.py @ONLY)
 configure_file(tracing_c_timed.py.in tracing_c_timed.py @ONLY)
 configure_file(tracing_batch_processing.py.in tracing_batch_processing.py @ONLY)
-
-
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_filtering.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_instrumentation.py
