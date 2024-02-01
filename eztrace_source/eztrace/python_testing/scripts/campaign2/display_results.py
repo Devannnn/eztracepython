@@ -31,7 +31,8 @@ dfs = dfs.rename(columns={"variable": "type"})
 
 # DISPLAY DATA
 plt.figure(figsize=(12, 6)) 
-ax = sns.barplot(x='SCRIPT', y='value', hue='type', data=dfs)
+custom_palette = {'WITHOUT_FILTER': 'red', 'FILTER_PYTHON': 'green', 'FILTER_C': 'blue'}
+ax = sns.barplot(x='SCRIPT', y='value', hue='type', data=dfs, palette=custom_palette)
 
 for p in ax.patches:
     if p.get_height() > 0.01:
