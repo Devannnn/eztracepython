@@ -1,7 +1,8 @@
 # VARIABLES
-EZTRACEPYTHON_TESTING="FILTERING_PYTHON_TIMERS"
+EZTRACEPYTHON_TESTING_LIST=("FULL")
 LOG_DIR="../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
+OTF2_TRACE_DIR="$LOG_DIR/otf2_trace"
 
 # ARGUMENTS
 if [ $# -ne 2 ]; then
@@ -10,7 +11,11 @@ if [ $# -ne 2 ]; then
 fi
 SCRIPT_NAME=$1
 OUTPUT_FILE=$2
+if [ -e "$OUTPUT_FILE" ]; then
+    rm "$OUTPUT_FILE"
+fi
 
+# EXTRACT RESULTS
 convert_to_seconds() {
     local duration=$1
     local minutes=$(echo "$duration" | cut -dm -f1)
@@ -22,39 +27,31 @@ convert_to_seconds() {
     echo "$total_seconds"
 }
 
-# EXTRACT RESULTS
-FILE="${TIMES_TRACE_DIR}/PYTHON_${SCRIPT_NAME}.txt"
-vanilla_time=$(convert_to_seconds "$(grep "real" "$FILE" | awk '{print $2}')")
+# DISPLAY RESULTS TABLE
+echo -e "\e[1;42m\e[1;33m Results for ${SCRIPT_NAME}.py \e[0m"
+echo -e "\e[1;41m\e[1;33m Performance \e[0m"
+echo "${SCRIPT_NAME}.py" >> "$OUTPUT_FILE"
+printf "%-20s %-20s %-20s %-20s\n" "SCRIPT" "WITHOUT_FILTER" "FILTER_PYTHON" "FILTER_C"
+echo -e "SCRIPT WITHOUT_FILTER FILTER_PYTHON FILTER_C">> "$OUTPUT_FILE"
+for EZTRACEPYTHON_TESTING in "${EZTRACEPYTHON_TESTING_LIST[@]}"; do
+    file_without_filter="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITHOUT_FILTERING_${SCRIPT_NAME}.txt"
+    file_with_python_filter="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITH_PYTHON_FILTERING_${SCRIPT_NAME}.txt"
+    file_with_c_filter="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITH_C_FILTERING_${SCRIPT_NAME}.txt"
 
-FILE="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME}.txt"
-execution_time=$(convert_to_seconds "$(grep "real" "$FILE" | awk '{print $2}')")
+    if [ ! -e "$file_without_filter" ] || [ ! -e "$file_with_python_filter" ] || [ ! -e "$file_with_c_filter" ]; then
+        echo "[ERROR] In $0, one or both of the following files do not exist: "
+        echo "$file_without_filter"
+        echo "$file_with_python_filter"
+        echo "$file_with_c_filter"
+        exit 1
+    fi
 
-## RETRIEVE C TIMERS
-FILE="${TIMES_TRACE_DIR}/C_REPARTITION_${SCRIPT_NAME}.txt"
-eztrace_python_enter=$(grep "eztrace_python_enter" "$FILE" | awk '{print $2}')
-eztrace_python_leave=$(grep "eztrace_python_leave" "$FILE" | awk '{print $2}')
-search_function_overhead=$(grep "search_function" "$FILE" | awk '{print $2}')
-register_filters_overhead=$(grep "register_filters" "$FILE" | awk '{print $2}')
-free_list_overhead=$(grep "free_list" "$FILE" | awk '{print $2}')
+    result_without_filter=$(convert_to_seconds "$(grep "real" "$file_without_filter" | awk '{print $2}')")
+    result_with_python_filter=$(convert_to_seconds "$(grep "real" "$file_with_python_filter" | awk '{print $2}')")
+    result_with_c_filter=$(convert_to_seconds "$(grep "real" "$file_with_c_filter" | awk '{print $2}')")
 
-## RETRIEVE PYTHON TIMERS
-FILE="${TIMES_TRACE_DIR}/C_CALL_${SCRIPT_NAME}.txt"
-python_conversion_overhead=$(grep "convert_timer" "$FILE" | awk '{print $2}')
-c_part_overhead=$(grep "c_part" "$FILE" | awk '{print $2}')
-python_filtering_overhead=$(grep "filtering_timer" "$FILE" | awk '{print $2}')
-
-## COMPUTE USEFUL DATA
-full_overhead=$(echo "$execution_time - $vanilla_time" | bc)
-c_remaining=$(echo "$eztrace_python_enter + $eztrace_python_leave + $search_function_overhead + $register_filters_overhead + $free_list_overhead" | bc)
-python_remaining_overhead=$(echo "$full_overhead - ($c_part_overhead + $python_conversion_overhead + $python_filtering_overhead)" | bc)
-clib_overhead=$(echo "$c_part_overhead - $c_remaining" | bc)
-
-# SAVE DATA
-echo -e "PART OVERHEAD"> "$OUTPUT_FILE"
-echo -e "Python_Conversion" $python_conversion_overhead>> "$OUTPUT_FILE"
-echo -e "Python_Filtering" $python_filtering_overhead>> "$OUTPUT_FILE"
-echo -e "Python_Remaining" $python_remaining_overhead>> "$OUTPUT_FILE"
-echo -e "Call_from_Python_to_C" $clib_overhead>> "$OUTPUT_FILE"
-echo -e "C_Part" $c_remaining>> "$OUTPUT_FILE"
+    printf "%-20s %-20s %-20s %-20s\n" "$EZTRACEPYTHON_TESTING" "${result_without_filter}s" "${result_with_python_filter}s" "${result_with_c_filter}s"
+    echo "$EZTRACEPYTHON_TESTING $result_without_filter $result_with_python_filter $result_with_c_filter" >> "$OUTPUT_FILE"
+done
 
 exit 0
