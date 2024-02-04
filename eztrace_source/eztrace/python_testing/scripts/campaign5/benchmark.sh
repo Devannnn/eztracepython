@@ -44,7 +44,7 @@ if ! { time ./../../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR
 fi
 
 # EXECUTION WITH EZTRACEPYTHON WITH FILTERING IN C
-export EZTRACEPYTHON_TESTING="FILTERING_C"
+export EZTRACEPYTHON_TESTING="TRACING_FULL_C"
 if ! { time ./../../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME} ${PYTHON_DIR}/${SCRIPT_NAME}.py; } >/dev/null 2> "$FILE_RESULT_FOR_C_FILTER"; then
     echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
     exit 1
