@@ -233,23 +233,21 @@ void get_filters(const char* source_module_name) {
   char** function_list = get_filter_from_env("EZTPY_FUNCTION_FILTER", &function_list_size);
   int module_list_size = -1;
   char** module_list = get_filter_from_env("EZTPY_MODULE_FILTER", &module_list_size);
+
   char* source_filter_str = getenv("EZTPY_SOURCE_FILTER");
-  int source_filter = -1;
   if (source_filter_str) {
-    source_filter = atoi(source_filter_str);
+    my_filters.source_filter = atoi(source_filter_str);
   }
+
   char* caller_filter_str = getenv("EZTPY_CALLER_FILTER");
-  int caller_filter = -1;
   if (caller_filter_str) {
-    caller_filter = atoi(caller_filter_str);
+    my_filters.caller_filter = atoi(caller_filter_str);
   }
 
   my_filters.function_count = function_list_size;
   my_filters.functions_filter = function_list;
   my_filters.module_count = module_list_size;
   my_filters.modules_filter = module_list;
-  my_filters.source_filter = source_filter;
-  my_filters.caller_filter = caller_filter;
   my_filters.source_module_name = strdup(source_module_name);
   if (my_filters.source_module_name == NULL) {
     perror("Failed to Allocate source_module_name in filters");
@@ -307,6 +305,7 @@ void print_filters_c() {
   } else {
     printf("Caller filter = %d", my_filters.caller_filter);
   }
+  printf("Tested python script module name : %s\n", my_filters.source_module_name);
 }
 
 // Python wrapper for printing filters
@@ -341,6 +340,9 @@ int filter_function(const char* func_name) {
 }
 
 int filter_module(const char* module_name) {
+  if (module_name == NULL) {
+    return 0;
+  }
   if (my_filters.module_count == -1) {
     return 0;
   }
@@ -372,15 +374,15 @@ void eztrace_python_leave(const char* function_name) {
   end_timer(&timer_calc_1, &(my_timers.eztrace_python_leave_timer));
 }
 
-int filtering_in_c(const char* event, const char* module_name, const char* func_name) {
+int filtering_in_c(const char* module_name, const char* func_name) {
 
   // importlib filter
-  if (strncmp(module_name, "importlib", strlen("importlib")) == 0) {
+  if (module_name != NULL && ((module_name, "importlib", strlen("importlib")) == 0)) {
     return 1;
   }
 
   // source filter
-  if (((my_filters.source_filter) == 0) && (strcmp(module_name, my_filters.source_module_name) != 0)) {
+  if (((my_filters.source_filter) == 1) && module_name != NULL && (strncmp(module_name, my_filters.source_module_name, sizeof(my_filters.source_module_name)) != 0)) {
     return 1;
   }
 
@@ -395,11 +397,6 @@ int filtering_in_c(const char* event, const char* module_name, const char* func_
   }
 
   // Not filtered
-  if (strcmp(event, "CALL") == 0) {
-    eztrace_python_enter(func_name);
-  } else if (strcmp(event, "RETURN") == 0) {
-    eztrace_python_leave(func_name);
-  }
   return 0;
 }
 
@@ -410,44 +407,41 @@ int tracer(PyObject* obj, PyFrameObject* frame, int what, PyObject* arg) {
   const char* func_name = NULL;
   PyObject* module_name_obj;
 
-  switch (what) {
-    case PyTrace_CALL:
-      event_str = "CALL";
-      module_name_obj = PyDict_GetItemString(frame->f_globals, "__name__");
-      if (module_name_obj != NULL) {
-        module_name = PyUnicode_AsUTF8(module_name_obj);
-      } else {
-        PyErr_SetString(PyExc_RuntimeError, "eztracepython tracer : Failed to get module name");
-        PyErr_Print();
-        return -1; // Stop tracing because of error
-      }
-      func_name = PyUnicode_AsUTF8(frame->f_code->co_name);
-      break;
-    case PyTrace_RETURN:
-      event_str = "RETURN";
-      module_name_obj = PyDict_GetItemString(frame->f_globals, "__name__");
-      if (module_name_obj != NULL) {
-        module_name = PyUnicode_AsUTF8(module_name_obj);
-      } else {
-        PyErr_SetString(PyExc_RuntimeError, "eztracepython tracer : Failed to get module name");
-        PyErr_Print();
-        return -1; // Stop tracing because of error
-      }
-      func_name = PyUnicode_AsUTF8(frame->f_code->co_name);
-      break;
-    default:
-      return 0; // Continue tracing
-  }
-
-  if (module_name != NULL && func_name != NULL) {
-    filtering_in_c(event_str, module_name, func_name);
+  if (what == PyTrace_CALL) {
+    event_str = "CALL";
+    module_name_obj = PyDict_GetItemString(frame->f_globals, "__name__");
+    if (module_name_obj != NULL && PyUnicode_Check(module_name_obj)) {
+      module_name = PyUnicode_AsUTF8(module_name_obj);
+    }
+    func_name = PyUnicode_AsUTF8(frame->f_code->co_name);
+    if (func_name == NULL) {
+      PyErr_SetString(PyExc_RuntimeError, "Failed to get valid function name from frame->f_code->co_name");
+      PyErr_Print();
+      return -1;
+    }
+    if (filtering_in_c(module_name, func_name) == 0) {
+      eztrace_python_enter(func_name);
+    }
+    return 0; // Continue tracing
+  } else if (what == PyTrace_RETURN) {
+    event_str = "RETURN";
+    module_name_obj = PyDict_GetItemString(frame->f_globals, "__name__");
+    if (module_name_obj != NULL && PyUnicode_Check(module_name_obj)) {
+      module_name = PyUnicode_AsUTF8(module_name_obj);
+    }
+    func_name = PyUnicode_AsUTF8(frame->f_code->co_name);
+    if (func_name == NULL) {
+      PyErr_SetString(PyExc_RuntimeError, "Failed to get valid function name from frame->f_code->co_name");
+      PyErr_Print();
+      return -1;
+    }
+    if (filtering_in_c(module_name, func_name) == 0) {
+      eztrace_python_leave(func_name);
+    }
+    return 0; // Continue tracing
   } else {
-    PyErr_SetString(PyExc_RuntimeError, "eztracepython tracer : module or function name is NULL");
-    PyErr_Print();
-    return -1; // Stop tracing due to error
+    return 0; // Continues tracing
   }
-
-  return 0; // Continue tracing
 }
 
 // Python wrapper function for setting up the tracer
