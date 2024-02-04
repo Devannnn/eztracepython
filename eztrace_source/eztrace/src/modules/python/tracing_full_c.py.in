@@ -19,9 +19,8 @@ eztpy_module = importlib.util.module_from_spec(eztpy_spec)
 sys.modules[eztpy_module_name] = eztpy_module
 
 # Get filters and pass module name
-source_module_name = f"eztracepython_{python_file.split('/')[-1]}"
+source_module_name = f"eztracepython_{python_file.split('/')[-1].split('.')[0]}"
 eztpy_module.register_filters(source_module_name)
-eztpy_module.print_filters()
 
 # Import tested script as a module and execute it
 test_spec = importlib.util.spec_from_file_location(
