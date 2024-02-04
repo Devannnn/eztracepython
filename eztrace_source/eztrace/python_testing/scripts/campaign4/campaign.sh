@@ -54,7 +54,7 @@ echo -e "You can find you results under ${DIR_LOG} \n"
 display_result() {
     script_name=$1
     output_file="${DIR_RECAP_TRACE}/${script_name}_${DATETIME}.txt"
-    ./extract_results.sh $script_name $output_file | tee "${DIR_CAMPAIGN_RESULTS}/result_${script_name}.txt"
+    ./extract_results.sh $script_name $output_file
     python3 display_results.py $script_name $output_file
 }
 

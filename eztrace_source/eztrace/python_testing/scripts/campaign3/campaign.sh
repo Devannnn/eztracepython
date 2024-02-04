@@ -54,8 +54,9 @@ echo -e "You can find you results under ${LOG_DIR} \n"
 display_result() {
     script_name=$1
     output_file="${DIR_RECAP_TRACE}/${script_name}_${DATETIME}.txt"
-    ./extract_results.sh $script_name $output_file | tee "${DIR_CAMPAIGN_RESULTS}/result_${script_name}.txt"
-    python3 display_results.py $script_name $output_file
+    ./extract_results.sh $script_name $output_file
+    python3 display_results_bar.py $script_name $output_file
+    python3 display_results_pie.py $script_name $output_file
 }
 
 # DISPLAY RESULTS
@@ -64,7 +65,8 @@ for script in "${SCRIPTS_TO_TEST[@]}"; do
 done
 
 for script in "${SCRIPTS_TO_TEST[@]}"; do
-    xdg-open "${DIR_CAMPAIGN_RESULTS}/c${CAMPAIGN_NUMBER}_result_${script}.png" & > /dev/null
+    xdg-open "${DIR_CAMPAIGN_RESULTS}/c${CAMPAIGN_NUMBER}_result_bar_${script}.png" & > /dev/null
+    xdg-open "${DIR_CAMPAIGN_RESULTS}/c${CAMPAIGN_NUMBER}_result_pie_${script}.png" & > /dev/null
 done
 
 # END THE CAMPAIGN

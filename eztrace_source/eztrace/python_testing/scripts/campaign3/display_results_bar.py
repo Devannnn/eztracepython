@@ -25,11 +25,15 @@ if not os.path.exists(data_file):
 # DISPLAY DATA
 dataframe = pd.read_csv(data_file, sep='\s+', skiprows=1, names=['PART', 'OVERHEAD'])
 plt.figure(figsize=(10, 8)) 
-explode = [0.05 for i in range(len(dataframe['OVERHEAD']))]
-plt.pie(dataframe['OVERHEAD'], labels=dataframe['PART'], autopct='%1.1f%%', startangle=90, explode=explode, colors=COLORS)
+bottom = 0
+for i in range(len(dataframe['OVERHEAD'])):
+    plt.bar(0, dataframe['OVERHEAD'][i], bottom=bottom, color=COLORS[i], label=dataframe['PART'][i])
+    bottom += dataframe['OVERHEAD'][i]
+
+# DISPLAY META INFORMATION
 plt.title(TITLE, fontsize=16, fontweight='bold')
 plt.legend(dataframe['PART'] + ': ' + dataframe['OVERHEAD'].astype(str), title="Duration (in seconds)", loc='lower right', bbox_to_anchor=(0.36, -0.15))
 
 # SAVE
-output_file = f'{CAMPAIGN_RESULTS}/c3_result_{script_name}.png'
+output_file = f'{CAMPAIGN_RESULTS}/c3_result_bar_{script_name}.png'
 plt.savefig(output_file)
