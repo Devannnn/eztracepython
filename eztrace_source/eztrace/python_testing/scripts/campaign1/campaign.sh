@@ -3,17 +3,22 @@
 # VARIABLES
 SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
 TYPES=("PYTHON" "INSTRUMENTATION" "FILTERING" "FULL")
-LOG_DIR="./../../logs"
-TIMES_TRACE_DIR="$LOG_DIR/times_trace"
-RECAP_TRACE_DIR="$LOG_DIR/recap_trace"
-CAMPAIGN_RESULTS_DIR="$LOG_DIR/campaign_results"
+DIR_ROOT="./../.."
+DIR_LOG="$DIR_ROOT/logs"
+DIR_TIME_TRACE="$DIR_LOG/times_trace"
+DIR_RECAP_TRACE="$DIR_LOG/recap_trace"
+DIR_RESULTS="$DIR_ROOT/results"
+CAMPAIGN_NUMBER=1
+DIR_CAMPAIGN_RESULTS="$DIR_RESULTS/campaign${CAMPAIGN_NUMBER}"
 DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # CLEAN INSTALL
 ./../tools/script_install.sh > /dev/null 2> /dev/null
-mkdir -p $TIMES_TRACE_DIR
-mkdir -p $RECAP_TRACE_DIR
-mkdir -p $CAMPAIGN_RESULTS_DIR
+mkdir -p $DIR_TIME_TRACE
+mkdir -p $DIR_RECAP_TRACE
+mkdir -p $DIR_RESULTS
+mkdir -p $DIR_CAMPAIGN_RESULTS
+rm -r "$DIR_CAMPAIGN_RESULTS"/*
 
 # START THE CAMPAIGN
 start_time=$(date +%s.%N)
@@ -48,8 +53,8 @@ echo -e "You can find you results under ${LOG_DIR} \n"
 # FUNCTION TO DISPLAY RESULT FOR ONE SCRIPT
 display_result() {
     script_name=$1
-    output_file="${RECAP_TRACE_DIR}/${script_name}_${DATETIME}.txt"
-    ./extract_results.sh $script_name $output_file | tee "${CAMPAIGN_RESULTS_DIR}/result_${script_name}.txt"
+    output_file="${DIR_RECAP_TRACE}/${script_name}_${DATETIME}.txt"
+    ./extract_results.sh $script_name $output_file | tee "${DIR_CAMPAIGN_RESULTS}/result_${script_name}.txt"
     python3 display_results.py $script_name $output_file
 }
 
@@ -59,7 +64,7 @@ for script in "${SCRIPTS_TO_TEST[@]}"; do
 done
 
 for script in "${SCRIPTS_TO_TEST[@]}"; do
-    xdg-open "${CAMPAIGN_RESULTS_DIR}/c1_result_${script}.png" & > /dev/null
+    xdg-open "${DIR_CAMPAIGN_RESULTS}/c${CAMPAIGN_NUMBER}_result_${script}.png" & > /dev/null
 done
 
 # END THE CAMPAIGN

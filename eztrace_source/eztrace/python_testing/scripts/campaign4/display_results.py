@@ -13,7 +13,7 @@ else:
     exit()
 
 # VARIABLES
-CAMPAIGN_RESULTS="../../logs/campaign_results"
+CAMPAIGN_RESULTS="../../results/campaign4"
 TITLE = f'[CAMPAIGN 4] Repartition of the execution time of the script {script_name}'
 COLORS = ['#1976D2', '#D32F2F', '#388E3C', '#7B1FA2', '#FFA000']
 
