@@ -64,7 +64,7 @@ for script in "${SCRIPTS_TO_TEST[@]}"; do
 done
 
 for script in "${SCRIPTS_TO_TEST[@]}"; do
-    xdg-open "${CAMPAIGN_RESULTS_DIR}/c${CAMPAIGN_NUMBER}_result_${script}.png" & > /dev/null
+    xdg-open "${DIR_CAMPAIGN_RESULTS}/c${CAMPAIGN_NUMBER}_result_${script}.png" & > /dev/null
 done
 
 # END THE CAMPAIGN
