@@ -316,6 +316,9 @@ int filter_module(char* module_name) {
   if (my_filters.module_count == -1) {
     return 0;
   }
+  if (module_name == NULL) {
+    return 0;
+  }
   for (int i = 0; i < my_filters.module_count; i++) {
     if (strcmp(module_name, my_filters.modules_filter[i]) == 0) {
       return 0;
@@ -350,18 +353,22 @@ int filtering_in_c(char* event, char* module_name, char* func_name) {
   if ((strcmp(event, "call") == 0) && (strcmp(event, "return") == 0)) {
     return 1;
   }
+
   // importlib filter
-  if (strncmp(module_name, "importlib", strlen("importlib")) == 0) {
+  if (module_name != NULL && (module_name, "importlib", strlen("importlib")) == 0) {
     return 1;
   }
+
   // write filter
   if (strcmp(func_name, "write") == 0) {
     return 1;
   }
+
   // source filter
-  if (((my_filters.source_filter) == 0) && (strcmp(module_name, my_filters.source_module_name) != 0)) {
+  if (((my_filters.source_filter) == 1) && module_name != NULL && (strcmp(module_name, my_filters.source_module_name) != 0)) {
     return 1;
   }
+
   // function filter
   if (filter_function(func_name) == 1) {
     return 1;
