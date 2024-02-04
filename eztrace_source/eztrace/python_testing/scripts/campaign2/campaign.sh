@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # VARIABLES
-SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
+SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn" "pandas_exemple")
 TYPES=("FULL")
 DIR_ROOT="./../.."
 DIR_LOG="$DIR_ROOT/logs"

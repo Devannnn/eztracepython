@@ -31,7 +31,14 @@ fi
 
 # CREATE FUNCTION_FILTER.TXT
 if [ $SCRIPT_NAME == "pytorch_nn" ]; then
-    echo "MSELoss backwards model loss_fn" > "$FILE_FUNCTIONS"
+    echo "linspace sin tensor unsqueeze print zero_grad backward parameters" > "$FILE_FUNCTIONS"
+elif [ $SCRIPT_NAME == "simple_calls_many" ]; then
+    echo "a" > "$FILE_FUNCTIONS"
+elif [ $SCRIPT_NAME == "numpy_nn" ]; then
+    echo "linspace sin array time dot sum transpose column_stack" > "$FILE_FUNCTIONS"
+elif [ $SCRIPT_NAME == "pandas_example" ]; then
+    export EZTPY_SOURCE_FILTER=1
+    echo "" > "$FILE_FUNCTIONS"
 else
     echo "a" > "$FILE_FUNCTIONS"
 fi
