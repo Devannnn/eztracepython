@@ -25,13 +25,13 @@ xlabel = 'Nom du script'
 ylabel = 'Temps (s)'
 
 # READ DATA
-df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'WITHOUT_FILTER', 'FILTER_PYTHON', 'FILTER_C'])
+df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'VANILLA', 'WITHOUT_FILTER', 'FILTER_PYTHON', 'FILTER_C'])
 dfs = pd.melt(df, id_vars="SCRIPT")
 dfs = dfs.rename(columns={"variable": "type"})
 
 # DISPLAY DATA
 plt.figure(figsize=(12, 6)) 
-custom_palette = {'WITHOUT_FILTER': 'red', 'FILTER_PYTHON': 'green', 'FILTER_C': 'blue'}
+custom_palette = {'VANILLA': 'red', 'WITHOUT_FILTER': 'green', 'FILTER_PYTHON': 'blue', 'FILTER_C': 'orange'}
 ax = sns.barplot(x='SCRIPT', y='value', hue='type', data=dfs, palette=custom_palette)
 
 for p in ax.patches:
