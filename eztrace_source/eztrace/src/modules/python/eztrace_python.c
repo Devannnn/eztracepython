@@ -20,6 +20,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/time.h>
+#include <time.h>
 #include <unistd.h>
 
 static volatile int _python_initialized = 0;
@@ -49,8 +50,8 @@ struct timers {
 };
 
 struct time_calc {
-  struct timeval start;
-  struct timeval end;
+  struct timespec start;
+  struct timespec end;
 };
 
 struct Function {
@@ -68,6 +69,23 @@ struct time_calc timer_calc_1;
 int timer_enabled = 0;
 int nb_functions = 0;
 
+// Start timer
+void start_timer(struct time_calc* timer) {
+  if (timer_enabled) {
+    clock_gettime(CLOCK_MONOTONIC, &(timer->start));
+  }
+}
+
+// End timer
+void end_timer(struct time_calc* timer, double* acc_timer) {
+  if (timer_enabled) {
+    clock_gettime(CLOCK_MONOTONIC, &(timer->end));
+    long seconds = timer->end.tv_sec - timer->start.tv_sec;
+    long nanoseconds = timer->end.tv_nsec - timer->start.tv_nsec;
+    *(acc_timer) += seconds + nanoseconds * 1e-9;
+  }
+}
+
 void add_function(const char* name) {
   struct Function* new_function = (struct Function*)malloc(sizeof(struct Function));
   if (new_function == NULL) {
@@ -83,9 +101,7 @@ void add_function(const char* name) {
 
 // Search for a function by name in the linked list
 int search_function(const char* name) {
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_0.start, NULL);
-  }
+  start_timer(&timer_calc_0);
   struct Function* current = functions;
   while (current != NULL) {
     if (strcmp(current->name, name) == 0) {
@@ -96,19 +112,12 @@ int search_function(const char* name) {
   }
   // Name not found in the list, register
   add_function(name);
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_0.end, NULL);
-    long seconds = timer_calc_0.end.tv_sec - timer_calc_0.start.tv_sec;
-    long microseconds = timer_calc_0.end.tv_usec - timer_calc_0.start.tv_usec;
-    my_timers.search_function_timer += (seconds + microseconds / 1e6);
-  }
+  end_timer(&timer_calc_0, &(my_timers.search_function_timer));
   return functions->id;
 }
 
 void free_list() {
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_0.start, NULL);
-  }
+  start_timer(&timer_calc_0);
   struct Function* current = functions;
   while (current != NULL) {
     struct Function* next = current->next;
@@ -116,12 +125,7 @@ void free_list() {
     current = next;
   }
   nb_functions = 0;
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_0.end, NULL);
-    long seconds = timer_calc_0.end.tv_sec - timer_calc_0.start.tv_sec;
-    long microseconds = timer_calc_0.end.tv_usec - timer_calc_0.start.tv_usec;
-    my_timers.free_list_timer += (seconds + microseconds / 1e6);
-  }
+  end_timer(&timer_calc_0, &(my_timers.free_list_timer));
 }
 
 // Python cleanup wrapper for free_list
@@ -223,9 +227,7 @@ char** get_filter_from_env(char* env_name, int* word_count) {
 }
 
 void get_filters(const char* source_module_name) {
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_0.start, NULL);
-  }
+  start_timer(&timer_calc_0);
 
   int function_list_size = -1;
   char** function_list = get_filter_from_env("EZTPY_FUNCTION_FILTER", &function_list_size);
@@ -254,12 +256,7 @@ void get_filters(const char* source_module_name) {
     exit(EXIT_FAILURE);
   }
 
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_0.end, NULL);
-    long seconds = timer_calc_0.end.tv_sec - timer_calc_0.start.tv_sec;
-    long microseconds = timer_calc_0.end.tv_usec - timer_calc_0.start.tv_usec;
-    my_timers.register_filters_timer += (seconds + microseconds / 1e6);
-  }
+  end_timer(&timer_calc_0, &(my_timers.register_filters_timer));
 }
 
 // Python Wrapper for get_filters
@@ -357,36 +354,22 @@ int filter_module(const char* module_name) {
 
 void eztrace_python_enter(const char* function_name) {
   int function_id = search_function(function_name);
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_1.start, NULL);
-  }
+  start_timer(&timer_calc_1);
   EZT_OTF2_EvtWriter_Enter(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
                            function_id);
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_1.end, NULL);
-    long seconds = timer_calc_1.end.tv_sec - timer_calc_1.start.tv_sec;
-    long microseconds = timer_calc_1.end.tv_usec - timer_calc_1.start.tv_usec;
-    my_timers.eztrace_python_enter_timer += (seconds + microseconds / 1e6);
-  }
+  end_timer(&timer_calc_1, &(my_timers.eztrace_python_enter_timer));
 }
 
 void eztrace_python_leave(const char* function_name) {
   int function_id = search_function(function_name);
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_1.start, NULL);
-  }
+  start_timer(&timer_calc_1);
   EZT_OTF2_EvtWriter_Leave(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
                            function_id);
-  if (timer_enabled) {
-    gettimeofday(&timer_calc_1.end, NULL);
-    long seconds = timer_calc_1.end.tv_sec - timer_calc_1.start.tv_sec;
-    long microseconds = timer_calc_1.end.tv_usec - timer_calc_1.start.tv_usec;
-    my_timers.eztrace_python_leave_timer += (seconds + microseconds / 1e6);
-  }
+  end_timer(&timer_calc_1, &(my_timers.eztrace_python_leave_timer));
 }
 
 int filtering_in_c(const char* event, const char* module_name, const char* func_name) {
