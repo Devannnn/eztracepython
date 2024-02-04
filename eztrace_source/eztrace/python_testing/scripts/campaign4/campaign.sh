@@ -48,17 +48,23 @@ unset EZTRACEPYTHON_TESTING
 end_time=$(date +%s.%N)
 elapsed_time=$(echo "$end_time - $start_time" | bc)
 echo -e "\nCampaign done in ${elapsed_time} seconds"
-echo -e "You can find you results under ${LOG_DIR} \n"
+echo -e "You can find you results under ${DIR_LOG} \n"
+
+# FUNCTION TO DISPLAY RESULT FOR ONE SCRIPT
+display_result() {
+    script_name=$1
+    output_file="${DIR_RECAP_TRACE}/${script_name}_${DATETIME}.txt"
+    ./extract_results.sh $script_name $output_file | tee "${DIR_CAMPAIGN_RESULTS}/result_${script_name}.txt"
+    python3 display_results.py $script_name $output_file
+}
 
 # DISPLAY RESULTS
-for script_name in "${SCRIPTS_TO_TEST[@]}"; do
-    output_file="${RECAP_TRACE_DIR}/${script_name}_${DATETIME}.txt"
-    ./extract_results.sh $script_name $output_file | tee "${CAMPAIGN_RESULTS_DIR}/result_${script_name}.txt"
-    python3 display_results.py $script_name $output_file
+for script in "${SCRIPTS_TO_TEST[@]}"; do
+    display_result $script
 done
 
 for script in "${SCRIPTS_TO_TEST[@]}"; do
-    xdg-open "${CAMPAIGN_RESULTS_DIR}/c${CAMPAIGN_NUMBER}_result_${script}.png" & > /dev/null
+    xdg-open "${DIR_CAMPAIGN_RESULTS}/c${CAMPAIGN_NUMBER}_result_${script}.png" & > /dev/null
 done
 
 # END THE CAMPAIGN
