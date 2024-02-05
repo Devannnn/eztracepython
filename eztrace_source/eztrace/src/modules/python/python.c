@@ -28,6 +28,7 @@ DECLARE_CURRENT_MODULE;
 
 #define NAME_SIZE 100
 #define LINE_SIZE 1000
+#define HASH_TABLE_SIZE 10000
 
 struct filters {
   int function_count;
@@ -65,7 +66,7 @@ struct Function {
 };
 
 // Variables setup
-struct Function* functions = NULL;
+struct Function* function_hash_table[HASH_TABLE_SIZE] = {NULL};
 struct filters my_filters;
 struct timers my_timers = {0, 0, 0, 0, 0};
 struct time_calc timer_calc_0;
@@ -90,23 +91,39 @@ void end_timer(struct time_calc* timer, double* acc_timer) {
   }
 }
 
-void add_function(const char* name) {
+// Hash function : djb2
+unsigned long hash_function(char* name, size_t table_size) {
+  unsigned long hash = 5381;
+  int c;
+  while ((c = *name++)) {
+    hash = ((hash << 5) + hash) + c; /* hash * 33 + c */
+  }
+  return hash % table_size;
+}
+
+// Adds a function to the hash table
+void add_function(char* name) {
   struct Function* new_function = (struct Function*)malloc(sizeof(struct Function));
   if (new_function == NULL) {
     perror("Failed to allocate memory for a new function");
     exit(EXIT_FAILURE);
   }
-  strncpy(new_function->name, name, NAME_SIZE);
-  new_function->id = ezt_otf2_register_function(name);
-  new_function->next = functions;
-  functions = new_function;
+  strncpy(new_function->name, name, NAME_SIZE - 1);
+  new_function->name[NAME_SIZE - 1] = '\0';
+  new_function->id = rand();
+  // Insert into the hash table
+  unsigned int index = hash_function(name, HASH_TABLE_SIZE);
+  new_function->next = function_hash_table[index];
+  function_hash_table[index] = new_function;
   nb_functions++;
 }
 
-// Search for a function by name in the linked list
-int search_function(const char* name) {
+// Search for a function by name in the hash table
+int search_function(char* name) {
   start_timer(&timer_calc_0);
-  struct Function* current = functions;
+  // Calculate the hash value
+  unsigned int index = hash_function(name, HASH_TABLE_SIZE);
+  struct Function* current = function_hash_table[index];
   while (current != NULL) {
     if (strcmp(current->name, name) == 0) {
       // Found a match
@@ -115,19 +132,22 @@ int search_function(const char* name) {
     }
     current = current->next;
   }
-  // Name not found in the list, register
+  // Name not found in the hash table, register
   add_function(name);
   end_timer(&timer_calc_0, &(my_timers.search_function_timer));
-  return functions->id;
+  return function_hash_table[index]->id;
 }
 
 void free_list() {
   start_timer(&timer_calc_0);
-  struct Function* current = functions;
-  while (current != NULL) {
-    struct Function* next = current->next;
-    free(current);
-    current = next;
+  for (int i = 0; i < HASH_TABLE_SIZE; ++i) {
+    struct Function* current = function_hash_table[i];
+    while (current != NULL) {
+      struct Function* next = current->next;
+      free(current);
+      current = next;
+    }
+    function_hash_table[i] = NULL;
   }
   nb_functions = 0;
   end_timer(&timer_calc_0, &(my_timers.free_list_timer));
