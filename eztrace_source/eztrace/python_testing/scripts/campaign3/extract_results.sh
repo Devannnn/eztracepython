@@ -52,6 +52,7 @@ clib_overhead=$(echo "$c_part_overhead - $c_remaining" | bc)
 # SAVE DATA
 {
   echo -e "PART OVERHEAD"
+  echo -e "Python_Execution" $vanilla_time
   echo -e "Python_Conversion" $python_conversion_overhead
   echo -e "Python_Filtering" $python_filtering_overhead
   echo -e "Python_Remaining" $python_remaining_overhead
