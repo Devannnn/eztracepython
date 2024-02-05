@@ -1,5 +1,9 @@
+#!/bin/bash
+
 # VARIABLES
 EZTRACEPYTHON_TESTING_LIST=("PYTHON" "INSTRUMENTATION" "FILTERING" "FULL")
+
+# FOLDER NAMES
 LOG_DIR="./../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 OTF2_TRACE_DIR="$LOG_DIR/otf2_trace"
@@ -36,7 +40,7 @@ echo -e "SCRIPT RESULT">> "$OUTPUT_FILE"
 previous_value=0
 percentage_increase=0
 for EZTRACEPYTHON_TESTING in "${EZTRACEPYTHON_TESTING_LIST[@]}"; do
-    file="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITHOUT_FILTERING_${SCRIPT_NAME}.txt"
+    file="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME}.txt"
     result=$(convert_to_seconds "$(grep "real" "$file" | awk '{print $2}')")
     if [ $(echo "$previous_value != 0" | bc) -eq 1 ]; then
         percentage_increase=$(echo "scale=2; (($result - $previous_value) / $previous_value) * 100" | bc)
@@ -48,10 +52,9 @@ done
 
 # COMPUTE THE ADDITIONAL COST PER EVENT
 calculate_overhead() {
-    local FILTERING_STATUS=$1
-
-    local file_vanilla="${TIMES_TRACE_DIR}/PYTHON_${FILTERING_STATUS}_${SCRIPT_NAME}.txt"
-    local file_script="${TIMES_TRACE_DIR}/FULL_${FILTERING_STATUS}_${SCRIPT_NAME}.txt"
+    echo -e "\e[1;41m\e[1;33m Overhead \e[0m"
+    local file_vanilla="${TIMES_TRACE_DIR}/PYTHON_${SCRIPT_NAME}.txt"
+    local file_script="${TIMES_TRACE_DIR}/FULL_${SCRIPT_NAME}.txt"
 
     local result_vanilla=$(convert_to_seconds "$(grep "real" "$file_vanilla" | awk '{print $2}')")
     local result_script=$(convert_to_seconds "$(grep "real" "$file_script" | awk '{print $2}')")
@@ -63,10 +66,8 @@ calculate_overhead() {
 
     printf "%-30s %-9s\n" "Overhead for ${number_events} events" "${diff}s"
     printf "%-30s %-9s\n" "Overhead per event" "${overhead_per_event}s"
+    echo ""
 }
 
-echo -e "\e[1;41m\e[1;33m Overhead \e[0m"
-calculate_overhead "WITHOUT_FILTERING"
-echo ""
-
+calculate_overhead
 exit 0
