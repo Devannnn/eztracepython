@@ -48,6 +48,8 @@ struct timers {
   double free_list_timer;
   double eztrace_python_enter_timer;
   double eztrace_python_leave_timer;
+  double tracer_timer;
+  double filter_timer;
 };
 
 struct time_calc {
@@ -67,6 +69,7 @@ struct filters my_filters = {0};
 struct timers my_timers = {0, 0, 0, 0, 0};
 struct time_calc timer_calc_0;
 struct time_calc timer_calc_1;
+struct time_calc timer_calc_2;
 int timer_enabled = 0;
 int nb_functions = 0;
 
@@ -313,6 +316,8 @@ static PyObject* print_filters(PyObject* self, PyObject* args) {
 }
 
 void print_timers_c() {
+  printf("tracer: %f seconds\n", my_timers.tracer_timer);
+  printf("filtering: %f seconds\n", my_timers.filter_timer);
   printf("eztrace_python_enter: %f seconds\n", my_timers.eztrace_python_enter_timer);
   printf("eztrace_python_leave: %f seconds\n", my_timers.eztrace_python_leave_timer);
   printf("search_function: %f seconds\n", my_timers.search_function_timer);
@@ -373,6 +378,7 @@ void eztrace_python_leave(char* function_name) {
 }
 
 int filtering_in_c(PyFrameObject* frame, char** function_name) {
+  start_timer(&timer_calc_1);
   const char* module_name = NULL;
 
   // Extract module name from frame
@@ -397,11 +403,13 @@ int filtering_in_c(PyFrameObject* frame, char** function_name) {
 
   // importlib filter
   if (module_name != NULL && strncmp(module_name, "importlib", strlen("importlib")) == 0) {
+    end_timer(&timer_calc_1, &(my_timers.filter_timer));
     return 1;
   }
 
   // source filter
   if (my_filters.source_filter == 1 && module_name != NULL && strncmp(module_name, my_filters.source_module_name, strlen(my_filters.source_module_name)) != 0) {
+    end_timer(&timer_calc_1, &(my_timers.filter_timer));
     return 1;
   }
 
@@ -420,6 +428,7 @@ int filtering_in_c(PyFrameObject* frame, char** function_name) {
         if (last_slash != NULL) {
           caller_filename = last_slash + 1;
           if (strncmp(caller_filename, my_filters.source_filename, sizeof(my_filters.source_filename)) != 0) {
+            end_timer(&timer_calc_1, &(my_timers.filter_timer));
             return 1;
           }
         }
@@ -429,36 +438,42 @@ int filtering_in_c(PyFrameObject* frame, char** function_name) {
 
   // function filter
   if (filter_function(*function_name) == 1) {
+    end_timer(&timer_calc_1, &(my_timers.filter_timer));
     return 1;
   }
 
   // module filter
   if (filter_module(module_name) == 1) {
+    end_timer(&timer_calc_1, &(my_timers.filter_timer));
     return 1;
   }
 
   // Not filtered
+  end_timer(&timer_calc_1, &(my_timers.filter_timer));
   return 0;
 }
 
 // Tracer function
 int tracer(PyObject* obj, PyFrameObject* frame, int what, PyObject* arg) {
+  start_timer(&timer_calc_2);
   const char* event_str;
   char* func_name = NULL;
-
   if (what == PyTrace_CALL) {
     event_str = "CALL";
     if (filtering_in_c(frame, &func_name) == 0) {
       eztrace_python_enter(func_name);
     }
+    end_timer(&timer_calc_2, &(my_timers.tracer_timer));
     return 0; // Continue tracing
   } else if (what == PyTrace_RETURN) {
     event_str = "RETURN";
     if (filtering_in_c(frame, &func_name) == 0) {
       eztrace_python_leave(func_name);
     }
+    end_timer(&timer_calc_2, &(my_timers.tracer_timer));
     return 0; // Continue tracing
   } else {
+    end_timer(&timer_calc_2, &(my_timers.tracer_timer));
     return 0; // Continues tracing
   }
 }
@@ -499,7 +514,7 @@ static void _python_init(void) __attribute__((constructor));
 static void _python_init(void) {
   char* timer_str = getenv("EZTRACEPYTHON_TESTING");
   if (timer_str) {
-    if (strcmp(timer_str, "FILTERING_PYTHON_TIMERS") == 0 || strcmp(timer_str, "FILTERING_C_TIMERS") == 0) {
+    if (strcmp(timer_str, "FILTERING_PYTHON_TIMERS") == 0 || strcmp(timer_str, "FILTERING_C_TIMERS") == 0 || strcmp(timer_str, "TRACING_FULL_C_TIMERS") == 0) {
       timer_enabled = 1;
     }
   }
@@ -530,6 +545,5 @@ static struct PyModuleDef eztracepython = {PyModuleDef_HEAD_INIT,
 // Module initialization function
 PyMODINIT_FUNC
 PyInit_eztracepython(void) {
-  _python_init();
   return PyModule_Create(&eztracepython);
 };
