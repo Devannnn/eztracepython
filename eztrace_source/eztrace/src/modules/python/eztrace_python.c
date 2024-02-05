@@ -455,7 +455,7 @@ int tracer(PyObject* obj, PyFrameObject* frame, int what, PyObject* arg) {
   } else if (what == PyTrace_RETURN) {
     event_str = "RETURN";
     if (filtering_in_c(frame, &func_name) == 0) {
-      eztrace_python_enter(func_name);
+      eztrace_python_leave(func_name);
     }
     return 0; // Continue tracing
   } else {
