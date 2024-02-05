@@ -3,14 +3,16 @@
 # VARIABLES
 SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
 TYPES=("PYTHON" "FILTERING_C_TIMERS")
+CAMPAIGN_NUMBER=4
+DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
+
+# FOLDER NAMES
 DIR_ROOT="./../.."
 DIR_LOG="$DIR_ROOT/logs"
 DIR_TIME_TRACE="$DIR_LOG/times_trace"
 DIR_RECAP_TRACE="$DIR_LOG/recap_trace"
 DIR_RESULTS="$DIR_ROOT/results"
-CAMPAIGN_NUMBER=4
 DIR_CAMPAIGN_RESULTS="$DIR_RESULTS/campaign${CAMPAIGN_NUMBER}"
-DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # CLEAN INSTALL
 ./../tools/script_install.sh > /dev/null 2> /dev/null
@@ -48,13 +50,13 @@ unset EZTRACEPYTHON_TESTING
 end_time=$(date +%s.%N)
 elapsed_time=$(echo "$end_time - $start_time" | bc)
 echo -e "\nCampaign done in ${elapsed_time} seconds"
-echo -e "You can find you results under ${DIR_LOG} \n"
+echo -e "You can find you results under ${LOG_DIR} \n"
 
 # FUNCTION TO DISPLAY RESULT FOR ONE SCRIPT
 display_result() {
     script_name=$1
     output_file="${DIR_RECAP_TRACE}/${script_name}_${DATETIME}.txt"
-    ./extract_results.sh $script_name $output_file
+    ./extract_results.sh $script_name $output_file | tee "${DIR_CAMPAIGN_RESULTS}/result_${script_name}.txt"
     python3 display_results.py $script_name $output_file
 }
 
