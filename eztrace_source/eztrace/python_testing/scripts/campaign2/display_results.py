@@ -29,9 +29,9 @@ df_diff = df[['SCRIPT', 'RESULT']]
 plt.figure(figsize=(10, 6))
 
 # DISPLAY
-colors = ['red', 'green', 'blue', 'orange']
+COLORS = ['#D32F2F', '#FFA000', '#7B1FA2', '#8D6E63']
 for i in range(len(df['SCRIPT'])):
-    plt.bar(df['SCRIPT'][i], df['RESULT'][i], color=colors[i])
+    plt.bar(df['SCRIPT'][i], df['RESULT'][i], color=COLORS[i])
     plt.text(df['SCRIPT'][i], df['RESULT'][i] + 0.01 * max(df['RESULT']),
              f"{df['RESULT'][i]:.3f} s", ha='center', va='bottom')
 

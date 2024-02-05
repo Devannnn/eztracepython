@@ -3,14 +3,16 @@
 # VARIABLES
 SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
 TYPES=("PYTHON" "FILTERING_PYTHON_TIMERS")
+CAMPAIGN_NUMBER=3
+DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
+
+# FOLDER NAMES
 DIR_ROOT="./../.."
 DIR_LOG="$DIR_ROOT/logs"
 DIR_TIME_TRACE="$DIR_LOG/times_trace"
 DIR_RECAP_TRACE="$DIR_LOG/recap_trace"
 DIR_RESULTS="$DIR_ROOT/results"
-CAMPAIGN_NUMBER=3
 DIR_CAMPAIGN_RESULTS="$DIR_RESULTS/campaign${CAMPAIGN_NUMBER}"
-DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # CLEAN INSTALL
 ./../tools/script_install.sh > /dev/null 2> /dev/null
@@ -54,7 +56,7 @@ echo -e "You can find you results under ${LOG_DIR} \n"
 display_result() {
     script_name=$1
     output_file="${DIR_RECAP_TRACE}/${script_name}_${DATETIME}.txt"
-    ./extract_results.sh $script_name $output_file
+    ./extract_results.sh $script_name $output_file | tee "${DIR_CAMPAIGN_RESULTS}/result_${script_name}.txt"
     python3 display_results.py $script_name $output_file
 }
 
