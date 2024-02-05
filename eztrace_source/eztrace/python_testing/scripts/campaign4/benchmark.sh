@@ -1,9 +1,9 @@
 #!/bin/bash
-# We consider that eztracepython is already installed. 
-# If not, use script install.sh located at root folder
 
 # VARIABLES
 SCRIPT_NAME=$1
+
+# FOLDER NAMES
 ROOT_DIR="./../.."
 PYTHON_DIR="$ROOT_DIR/python_files"
 LOG_DIR="$ROOT_DIR/logs"
