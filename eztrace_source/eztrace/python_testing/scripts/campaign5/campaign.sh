@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # VARIABLES
-SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
+SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn" "pandas_exemple")
 TYPES=("FULL")
 DIR_ROOT="./../.."
 DIR_LOG="$DIR_ROOT/logs"
@@ -59,13 +59,13 @@ display_result() {
 }
 
 # # DISPLAY RESULTS
-# for script in "${SCRIPTS_TO_TEST[@]}"; do
-#     display_result $script    
-# done
+for script in "${SCRIPTS_TO_TEST[@]}"; do
+    display_result $script    
+done
 
-# for script in "${SCRIPTS_TO_TEST[@]}"; do
-#     xdg-open "${DIR_CAMPAIGN_RESULTS}/c${CAMPAIGN_NUMBER}_result_${script}.png" & > /dev/null
-# done
+for script in "${SCRIPTS_TO_TEST[@]}"; do
+    xdg-open "${DIR_CAMPAIGN_RESULTS}/c${CAMPAIGN_NUMBER}_result_${script}.png" & > /dev/null
+done
 
 # END THE CAMPAIGN
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
