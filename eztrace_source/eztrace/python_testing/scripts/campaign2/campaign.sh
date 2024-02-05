@@ -65,10 +65,6 @@ for script in "${SCRIPTS_TO_TEST[@]}"; do
     display_result $script
 done
 
-for script in "${SCRIPTS_TO_TEST[@]}"; do
-    xdg-open "${DIR_CAMPAIGN_RESULTS}/c${CAMPAIGN_NUMBER}_result_${script}.png" & > /dev/null
-done
-
 # END THE CAMPAIGN
 echo -e "\e[1;44m  \e[1;33m =============================================================== \e[0m "
 echo -e "\e[1;44m  \e[1;33m ===                     STOP TEST CAMPAIGN                  === \e[0m "
