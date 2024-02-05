@@ -89,6 +89,7 @@ source_tracing = get_source_filter()
 caller_tracing = get_caller_filter()
 dic_filter = {
     "base_module": source_module_name,
+    "base_filename": python_file,
     "functions": functions_to_trace,
     "modules": modules_to_trace,
     "source": source_tracing,
@@ -121,8 +122,11 @@ def filtering(frame, event):
 
     # caller filter
     caller_tracing = dic_filter["caller"]
+    source_filename = dic_filter["base_filename"]
     if caller_tracing:
-        caller_name = frame.f_code.co_filename
+        caller_filename = frame.f_code.co_filename
+        if (caller_filename is not None and caller_filename != source_filename):
+            return None
 
     # function filter
     functions_to_trace = dic_filter["functions"]

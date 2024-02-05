@@ -39,6 +39,7 @@ struct filters {
   int source_filter;
   int caller_filter;
   char* source_module_name;
+  char* source_filename;
 };
 
 struct timers {
@@ -86,7 +87,7 @@ void end_timer(struct time_calc* timer, double* acc_timer) {
   }
 }
 
-void add_function(const char* name) {
+void add_function(char* name) {
   struct Function* new_function = (struct Function*)malloc(sizeof(struct Function));
   if (new_function == NULL) {
     perror("Failed to allocate memory for a new function");
@@ -100,7 +101,7 @@ void add_function(const char* name) {
 }
 
 // Search for a function by name in the linked list
-int search_function(const char* name) {
+int search_function(char* name) {
   start_timer(&timer_calc_0);
   struct Function* current = functions;
   while (current != NULL) {
@@ -226,7 +227,7 @@ char** get_filter_from_env(char* env_name, int* word_count) {
   }
 }
 
-void get_filters(const char* source_module_name) {
+void get_filters(char* source_module_name, char* source_filename) {
   start_timer(&timer_calc_0);
 
   int function_list_size = -1;
@@ -248,22 +249,19 @@ void get_filters(const char* source_module_name) {
   my_filters.functions_filter = function_list;
   my_filters.module_count = module_list_size;
   my_filters.modules_filter = module_list;
-  my_filters.source_module_name = strdup(source_module_name);
-  if (my_filters.source_module_name == NULL) {
-    perror("Failed to Allocate source_module_name in filters");
-    exit(EXIT_FAILURE);
-  }
-
+  my_filters.source_module_name = source_module_name;
+  my_filters.source_filename = source_filename;
   end_timer(&timer_calc_0, &(my_timers.register_filters_timer));
 }
 
 // Python Wrapper for get_filters
 static PyObject* register_filters(PyObject* self, PyObject* args) {
-  const char* source_module_name;
-  if (!PyArg_ParseTuple(args, "s", &source_module_name)) {
+  char* source_module_name;
+  char* source_filename;
+  if (!PyArg_ParseTuple(args, "ss", &source_module_name, &source_filename)) {
     return NULL;
   }
-  get_filters(source_module_name);
+  get_filters(source_module_name, source_filename);
   Py_RETURN_NONE;
 }
 
@@ -327,7 +325,7 @@ static PyObject* print_timers(PyObject* self, PyObject* args) {
   Py_RETURN_NONE;
 }
 
-int filter_function(const char* func_name) {
+int filter_function(char* func_name) {
   if (my_filters.function_count == -1) {
     return 0;
   }
@@ -354,7 +352,7 @@ int filter_module(const char* module_name) {
   return 1;
 }
 
-void eztrace_python_enter(const char* function_name) {
+void eztrace_python_enter(char* function_name) {
   int function_id = search_function(function_name);
   start_timer(&timer_calc_1);
   EZT_OTF2_EvtWriter_Enter(evt_writer,
@@ -364,7 +362,7 @@ void eztrace_python_enter(const char* function_name) {
   end_timer(&timer_calc_1, &(my_timers.eztrace_python_enter_timer));
 }
 
-void eztrace_python_leave(const char* function_name) {
+void eztrace_python_leave(char* function_name) {
   int function_id = search_function(function_name);
   start_timer(&timer_calc_1);
   EZT_OTF2_EvtWriter_Leave(evt_writer,
@@ -374,20 +372,63 @@ void eztrace_python_leave(const char* function_name) {
   end_timer(&timer_calc_1, &(my_timers.eztrace_python_leave_timer));
 }
 
-int filtering_in_c(const char* module_name, const char* func_name) {
+int filtering_in_c(PyFrameObject* frame, char** function_name) {
+  const char* module_name = NULL;
+
+  // Extract module name from frame
+  PyObject* module_name_obj = PyDict_GetItemString(frame->f_globals, "__name__");
+  if (module_name_obj != NULL && PyUnicode_Check(module_name_obj)) {
+    module_name = PyUnicode_AsUTF8(module_name_obj);
+  }
+
+  // Extract function name from frame
+  const char* func_name = PyUnicode_AsUTF8(frame->f_code->co_name);
+  if (func_name == NULL) {
+    PyErr_SetString(PyExc_RuntimeError, "Failed to get valid function name from frame->f_code->co_name");
+    PyErr_Print();
+    return -1;
+  }
+  *function_name = strdup(func_name);
+  if (*function_name == NULL) {
+    PyErr_SetString(PyExc_MemoryError, "Failed to allocate memory for function_name");
+    PyErr_Print();
+    return -1;
+  }
 
   // importlib filter
-  if (module_name != NULL && ((module_name, "importlib", strlen("importlib")) == 0)) {
+  if (module_name != NULL && strncmp(module_name, "importlib", strlen("importlib")) == 0) {
     return 1;
   }
 
   // source filter
-  if (((my_filters.source_filter) == 1) && module_name != NULL && (strncmp(module_name, my_filters.source_module_name, sizeof(my_filters.source_module_name)) != 0)) {
+  if (my_filters.source_filter == 1 && module_name != NULL && strncmp(module_name, my_filters.source_module_name, strlen(my_filters.source_module_name)) != 0) {
     return 1;
   }
 
+  // caller filter
+  if (my_filters.caller_filter == 1) {
+    if (frame->f_back != NULL) {
+      const char* caller_filename_const = PyUnicode_AsUTF8(frame->f_back->f_code->co_filename);
+      if (caller_filename_const != NULL) {
+        char* caller_filename = strdup(caller_filename_const);
+        if (caller_filename == NULL) {
+          PyErr_SetString(PyExc_MemoryError, "Failed to allocate memory for function_name");
+          PyErr_Print();
+          return -1;
+        }
+        char* last_slash = strrchr(caller_filename, '/');
+        if (last_slash != NULL) {
+          caller_filename = last_slash + 1;
+          if (strncmp(caller_filename, my_filters.source_filename, sizeof(my_filters.source_filename)) != 0) {
+            return 1;
+          }
+        }
+      }
+    }
+  }
+
   // function filter
-  if (filter_function(func_name) == 1) {
+  if (filter_function(*function_name) == 1) {
     return 1;
   }
 
@@ -403,40 +444,18 @@ int filtering_in_c(const char* module_name, const char* func_name) {
 // Tracer function
 int tracer(PyObject* obj, PyFrameObject* frame, int what, PyObject* arg) {
   const char* event_str;
-  const char* module_name = NULL;
-  const char* func_name = NULL;
-  PyObject* module_name_obj;
+  char* func_name = NULL;
 
   if (what == PyTrace_CALL) {
     event_str = "CALL";
-    module_name_obj = PyDict_GetItemString(frame->f_globals, "__name__");
-    if (module_name_obj != NULL && PyUnicode_Check(module_name_obj)) {
-      module_name = PyUnicode_AsUTF8(module_name_obj);
-    }
-    func_name = PyUnicode_AsUTF8(frame->f_code->co_name);
-    if (func_name == NULL) {
-      PyErr_SetString(PyExc_RuntimeError, "Failed to get valid function name from frame->f_code->co_name");
-      PyErr_Print();
-      return -1;
-    }
-    if (filtering_in_c(module_name, func_name) == 0) {
+    if (filtering_in_c(frame, &func_name) == 0) {
       eztrace_python_enter(func_name);
     }
     return 0; // Continue tracing
   } else if (what == PyTrace_RETURN) {
     event_str = "RETURN";
-    module_name_obj = PyDict_GetItemString(frame->f_globals, "__name__");
-    if (module_name_obj != NULL && PyUnicode_Check(module_name_obj)) {
-      module_name = PyUnicode_AsUTF8(module_name_obj);
-    }
-    func_name = PyUnicode_AsUTF8(frame->f_code->co_name);
-    if (func_name == NULL) {
-      PyErr_SetString(PyExc_RuntimeError, "Failed to get valid function name from frame->f_code->co_name");
-      PyErr_Print();
-      return -1;
-    }
-    if (filtering_in_c(module_name, func_name) == 0) {
-      eztrace_python_leave(func_name);
+    if (filtering_in_c(frame, &func_name) == 0) {
+      eztrace_python_enter(func_name);
     }
     return 0; // Continue tracing
   } else {
