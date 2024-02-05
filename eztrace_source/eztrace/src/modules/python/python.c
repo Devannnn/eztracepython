@@ -110,6 +110,7 @@ int search_function(const char* name) {
   while (current != NULL) {
     if (strcmp(current->name, name) == 0) {
       // Found a match
+      end_timer(&timer_calc_0, &(my_timers.search_function_timer));
       return current->id;
     }
     current = current->next;

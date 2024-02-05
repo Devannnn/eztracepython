@@ -110,6 +110,7 @@ int search_function(char* name) {
   while (current != NULL) {
     if (strcmp(current->name, name) == 0) {
       // Found a match
+      end_timer(&timer_calc_0, &(my_timers.search_function_timer));
       return current->id;
     }
     current = current->next;
@@ -358,8 +359,8 @@ int filter_module(const char* module_name) {
 }
 
 void eztrace_python_enter(char* function_name) {
-  int function_id = search_function(function_name);
   start_timer(&timer_calc_1);
+  int function_id = search_function(function_name);
   EZT_OTF2_EvtWriter_Enter(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
@@ -368,8 +369,8 @@ void eztrace_python_enter(char* function_name) {
 }
 
 void eztrace_python_leave(char* function_name) {
-  int function_id = search_function(function_name);
   start_timer(&timer_calc_1);
+  int function_id = search_function(function_name);
   EZT_OTF2_EvtWriter_Leave(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
