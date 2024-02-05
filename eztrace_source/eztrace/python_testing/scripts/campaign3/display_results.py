@@ -15,7 +15,8 @@ else:
 # VARIABLES
 CAMPAIGN_RESULTS="../../results/campaign3"
 TITLE = f'[CAMPAIGN 3] Repartition of the execution time of the script {script_name}'
-COLORS = ['#1976D2', '#D32F2F', '#388E3C', '#7B1FA2', '#FFA000']
+COLORS = ['#1976D2', '#D32F2F', '#7B1FA2', '#388E3C', '#FFA000', '#8D6E63']
+BAR_WIDTH=0.6
 
 # VÉRIFICATION DE L'EXISTENCE DU FICHIER
 if not os.path.exists(data_file):
@@ -24,16 +25,21 @@ if not os.path.exists(data_file):
 
 # DISPLAY DATA
 dataframe = pd.read_csv(data_file, sep='\s+', skiprows=1, names=['PART', 'OVERHEAD'])
-plt.figure(figsize=(10, 8)) 
+plt.figure(figsize=(10, 8))
+plt.bar("PYTHON", dataframe['OVERHEAD'][0], color='#1976D2', width=BAR_WIDTH)
+
 bottom = 0
-for i in range(len(dataframe['OVERHEAD'])):
-    plt.bar(0, dataframe['OVERHEAD'][i], bottom=bottom, color=COLORS[i], label=dataframe['PART'][i])
+BAR_WITH_LEGEND=[]
+for i in range(0, len(dataframe['OVERHEAD'])):
+    BAR_LABEL=dataframe['PART'][i] + ': ' + dataframe['OVERHEAD'][i].astype(str)
+    BAR = plt.bar("FULL", dataframe['OVERHEAD'][i], bottom=bottom, color=COLORS[i], label=BAR_LABEL, width=BAR_WIDTH)
+    BAR_WITH_LEGEND.append(BAR)
     bottom += dataframe['OVERHEAD'][i]
 
 # DISPLAY META INFORMATION
 plt.title(TITLE, fontsize=16, fontweight='bold')
-plt.legend(dataframe['PART'] + ': ' + dataframe['OVERHEAD'].astype(str), title="Duration (in seconds)", loc='lower right', bbox_to_anchor=(0.36, -0.15))
+plt.legend(handles=BAR_WITH_LEGEND, title="Duration (in seconds)", loc='upper left')
 
 # SAVE
-output_file = f'{CAMPAIGN_RESULTS}/c3_result_bar_{script_name}.png'
+output_file = f'{CAMPAIGN_RESULTS}/c3_result_{script_name}.png'
 plt.savefig(output_file)
