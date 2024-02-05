@@ -2,7 +2,6 @@
 import os
 import sys
 import pandas as pd
-import seaborn as sns
 import matplotlib.pyplot as plt
 
 # ARGUMENTS
@@ -20,31 +19,27 @@ if not os.path.exists(data_file):
 
 # VARIABLES
 CAMPAIGN_RESULTS="../../results/campaign2"
-TITLE = f'[CAMPAIGN 2] Temps d\'exécution du script {script_name}'
+TITLE = f'[CAMPAIGN 2] Répartition du temps d\'exécution du script {script_name}'
 xlabel = 'Nom du script'
 ylabel = 'Temps (s)'
 
-# READ DATA
-df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'PYTHON', 'WITHOUT_FILTER', 'FILTER_PYTHON', 'FILTER_C'])
-dfs = pd.melt(df, id_vars="SCRIPT")
-dfs = dfs.rename(columns={"variable": "type"})
+# FETCH DATA
+df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'RESULT'])
+df_diff = df[['SCRIPT', 'RESULT']]
+plt.figure(figsize=(10, 6))
 
-# DISPLAY DATA
-plt.figure(figsize=(12, 6)) 
-custom_palette = {'PYTHON': 'red', 'WITHOUT_FILTER': 'green', 'FILTER_PYTHON': 'blue', 'FILTER_C': 'orange'}
-ax = sns.barplot(x='SCRIPT', y='value', hue='type', data=dfs, palette=custom_palette)
+# DISPLAY
+colors = ['red', 'green', 'blue', 'orange']
+for i in range(len(df['SCRIPT'])):
+    plt.bar(df['SCRIPT'][i], df['RESULT'][i], color=colors[i])
+    plt.text(df['SCRIPT'][i], df['RESULT'][i] + 0.01 * max(df['RESULT']),
+             f"{df['RESULT'][i]:.3f} s", ha='center', va='bottom')
 
-for p in ax.patches:
-    if p.get_height() > 0.01:
-        ax.annotate(f'{p.get_height():.2f}s', (p.get_x() + p.get_width() / 2., p.get_height()),
-                ha='center', va='center', xytext=(0, 10), textcoords='offset points', fontsize=8)
-
-ax.legend(loc='upper right')
-plt.ylim(0, max(df['WITHOUT_FILTER']) + max(df['WITHOUT_FILTER'])/4)
+plt.grid(axis='y', linestyle='--', alpha=0.3)
 plt.xlabel(xlabel)
 plt.ylabel(ylabel)
 plt.title(TITLE, fontsize=16, fontweight='bold')
-plt.grid(axis='y', linestyle='--', alpha=0.3)
+plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/4)
 
 # SAVE
 output_file = f'{CAMPAIGN_RESULTS}/c2_result_{script_name}.png'

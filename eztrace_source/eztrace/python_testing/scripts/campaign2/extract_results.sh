@@ -1,6 +1,10 @@
+#!/bin/bash
+
 # VARIABLES
-EZTRACEPYTHON_TESTING_LIST=("FULL")
-LOG_DIR="../../logs"
+TYPES=("PYTHON" "FULL" "FILTERING_PYTHON" "FILTERING_C")
+
+# FOLDER NAMES
+LOG_DIR="./../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
 OTF2_TRACE_DIR="$LOG_DIR/otf2_trace"
 
@@ -31,30 +35,14 @@ convert_to_seconds() {
 echo -e "\e[1;42m\e[1;33m Results for ${SCRIPT_NAME}.py \e[0m"
 echo -e "\e[1;41m\e[1;33m Performance \e[0m"
 echo "${SCRIPT_NAME}.py" >> "$OUTPUT_FILE"
-printf "%-20s %-20s %-20s %-20s %-20s\n" "SCRIPT" "PYTHON" "WITHOUT_FILTER" "FILTER_PYTHON" "FILTER_C"
-echo -e "SCRIPT PYTHON WITHOUT_FILTER FILTER_PYTHON FILTER_C">> "$OUTPUT_FILE"
-for EZTRACEPYTHON_TESTING in "${EZTRACEPYTHON_TESTING_LIST[@]}"; do
-    FILE_RESULT_PYTHON="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_PYTHON_${SCRIPT_NAME}.txt"
-    FILE_RESULT_WITHOUT_FILTER="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITHOUT_FILTERING_${SCRIPT_NAME}.txt"
-    FILE_RESULT_FOR_PYTHON_FILTER="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITH_PYTHON_FILTERING_${SCRIPT_NAME}.txt"
-    FILE_RESULT_FOR_C_FILTER="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_WITH_C_FILTERING_${SCRIPT_NAME}.txt"
+printf "%-20s %-10s %-10s\n" "SCRIPT" "RESULT"
+echo -e "SCRIPT RESULT">> "$OUTPUT_FILE"
 
-    if [ ! -e "$FILE_RESULT_PYTHON" ] || [ ! -e "$FILE_RESULT_WITHOUT_FILTER" ] || [ ! -e "$FILE_RESULT_FOR_PYTHON_FILTER" ] || [ ! -e "$FILE_RESULT_FOR_C_FILTER" ]; then
-        echo "[ERROR] In $0, one or several of the following files do not exist: "
-        echo "$FILE_RESULT_PYTHON"
-        echo "$FILE_RESULT_WITHOUT_FILTER"
-        echo "$FILE_RESULT_FOR_PYTHON_FILTER"
-        echo "$FILE_RESULT_FOR_C_FILTER"
-        exit 1
-    fi
-
-    RESULT_PYTHON=$(convert_to_seconds "$(grep "real" "$FILE_RESULT_PYTHON" | awk '{print $2}')")
-    RESULT_WITHOUT_FILTER=$(convert_to_seconds "$(grep "real" "$FILE_RESULT_WITHOUT_FILTER" | awk '{print $2}')")
-    RESULT_FOR_PYTHON_FILTER=$(convert_to_seconds "$(grep "real" "$FILE_RESULT_FOR_PYTHON_FILTER" | awk '{print $2}')")
-    RESULT_FOR_C_FILTER=$(convert_to_seconds "$(grep "real" "$FILE_RESULT_FOR_C_FILTER" | awk '{print $2}')")
-
-    printf "%-20s %-20s %-20s %-20s %-20s\n" "$EZTRACEPYTHON_TESTING" "${RESULT_PYTHON}s" "${RESULT_WITHOUT_FILTER}s" "${RESULT_FOR_PYTHON_FILTER}s" "${RESULT_FOR_C_FILTER}s"
-    echo "$EZTRACEPYTHON_TESTING $RESULT_PYTHON $RESULT_WITHOUT_FILTER $RESULT_FOR_PYTHON_FILTER $RESULT_FOR_C_FILTER" >> "$OUTPUT_FILE"
+for EZTRACEPYTHON_TESTING in "${TYPES[@]}"; do
+    FILE="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME}.txt"
+    RESULT=$(convert_to_seconds "$(grep "real" "$FILE" | awk '{print $2}')")
+    printf "%-20s %-10s %-10s\n" "$EZTRACEPYTHON_TESTING" "${RESULT}s"
+    echo "$EZTRACEPYTHON_TESTING $RESULT" >> "$OUTPUT_FILE"
 done
 
 exit 0
