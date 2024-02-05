@@ -1,16 +1,18 @@
 #!/bin/bash
 
 # VARIABLES
-SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn" "pandas_exemple")
-TYPES=("FULL")
+SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
+TYPES=("PYTHON" "FULL" "FILTERING_PYTHON" "FILTERING_C")
+CAMPAIGN_NUMBER=2
+DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
+
+# FOLDER NAMES
 DIR_ROOT="./../.."
 DIR_LOG="$DIR_ROOT/logs"
 DIR_TIME_TRACE="$DIR_LOG/times_trace"
 DIR_RECAP_TRACE="$DIR_LOG/recap_trace"
 DIR_RESULTS="$DIR_ROOT/results"
-CAMPAIGN_NUMBER=2
 DIR_CAMPAIGN_RESULTS="$DIR_RESULTS/campaign${CAMPAIGN_NUMBER}"
-DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
 
 # CLEAN INSTALL
 ./../tools/script_install.sh > /dev/null 2> /dev/null
