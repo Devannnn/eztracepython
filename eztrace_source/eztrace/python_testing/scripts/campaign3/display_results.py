@@ -39,6 +39,7 @@ for i in range(0, len(dataframe['OVERHEAD'])):
 # DISPLAY META INFORMATION
 plt.title(TITLE, fontsize=16, fontweight='bold')
 plt.legend(handles=BAR_WITH_LEGEND, title="Duration (in seconds)", loc='upper left')
+plt.ylim(0, max(dataframe['RESULT']) + max(dataframe['RESULT'])/4)
 
 # SAVE
 output_file = f'{CAMPAIGN_RESULTS}/c3_result_{script_name}.png'
