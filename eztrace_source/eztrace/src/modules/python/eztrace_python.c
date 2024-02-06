@@ -70,7 +70,6 @@ struct filters my_filters = {0};
 struct timers my_timers = {0, 0, 0, 0, 0};
 struct time_calc timer_calc_0;
 struct time_calc timer_calc_1;
-struct time_calc timer_calc_2;
 int timer_enabled = 0;
 int nb_functions = 0;
 
@@ -379,27 +378,27 @@ int filter_module(const char* module_name) {
 }
 
 void eztrace_python_enter(char* function_name) {
-  start_timer(&timer_calc_1);
   int function_id = search_function(function_name);
+  start_timer(&timer_calc_0);
   EZT_OTF2_EvtWriter_Enter(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
                            function_id);
-  end_timer(&timer_calc_1, &(my_timers.eztrace_python_enter_timer));
+  end_timer(&timer_calc_0, &(my_timers.eztrace_python_enter_timer));
 }
 
 void eztrace_python_leave(char* function_name) {
-  start_timer(&timer_calc_1);
   int function_id = search_function(function_name);
+  start_timer(&timer_calc_0);
   EZT_OTF2_EvtWriter_Leave(evt_writer,
                            NULL,
                            ezt_get_timestamp(),
                            function_id);
-  end_timer(&timer_calc_1, &(my_timers.eztrace_python_leave_timer));
+  end_timer(&timer_calc_0, &(my_timers.eztrace_python_leave_timer));
 }
 
 int filtering_in_c(PyFrameObject* frame, char** function_name) {
-  start_timer(&timer_calc_1);
+  start_timer(&timer_calc_0);
   const char* module_name = NULL;
 
   // Extract module name from frame
@@ -424,13 +423,13 @@ int filtering_in_c(PyFrameObject* frame, char** function_name) {
 
   // importlib filter
   if (module_name != NULL && strncmp(module_name, "importlib", strlen("importlib")) == 0) {
-    end_timer(&timer_calc_1, &(my_timers.filter_timer));
+    end_timer(&timer_calc_0, &(my_timers.filter_timer));
     return 1;
   }
 
   // source filter
   if (my_filters.source_filter == 1 && module_name != NULL && strncmp(module_name, my_filters.source_module_name, strlen(my_filters.source_module_name)) != 0) {
-    end_timer(&timer_calc_1, &(my_timers.filter_timer));
+    end_timer(&timer_calc_0, &(my_timers.filter_timer));
     return 1;
   }
 
@@ -449,7 +448,7 @@ int filtering_in_c(PyFrameObject* frame, char** function_name) {
         if (last_slash != NULL) {
           caller_filename = last_slash + 1;
           if (strncmp(caller_filename, my_filters.source_filename, sizeof(my_filters.source_filename)) != 0) {
-            end_timer(&timer_calc_1, &(my_timers.filter_timer));
+            end_timer(&timer_calc_0, &(my_timers.filter_timer));
             return 1;
           }
         }
@@ -459,24 +458,24 @@ int filtering_in_c(PyFrameObject* frame, char** function_name) {
 
   // function filter
   if (filter_function(*function_name) == 1) {
-    end_timer(&timer_calc_1, &(my_timers.filter_timer));
+    end_timer(&timer_calc_0, &(my_timers.filter_timer));
     return 1;
   }
 
   // module filter
   if (filter_module(module_name) == 1) {
-    end_timer(&timer_calc_1, &(my_timers.filter_timer));
+    end_timer(&timer_calc_0, &(my_timers.filter_timer));
     return 1;
   }
 
   // Not filtered
-  end_timer(&timer_calc_1, &(my_timers.filter_timer));
+  end_timer(&timer_calc_0, &(my_timers.filter_timer));
   return 0;
 }
 
 // Tracer function
 int tracer(PyObject* obj, PyFrameObject* frame, int what, PyObject* arg) {
-  start_timer(&timer_calc_2);
+  start_timer(&timer_calc_1);
   const char* event_str;
   char* func_name = NULL;
   if (what == PyTrace_CALL) {
@@ -484,17 +483,17 @@ int tracer(PyObject* obj, PyFrameObject* frame, int what, PyObject* arg) {
     if (filtering_in_c(frame, &func_name) == 0) {
       eztrace_python_enter(func_name);
     }
-    end_timer(&timer_calc_2, &(my_timers.tracer_timer));
+    end_timer(&timer_calc_1, &(my_timers.tracer_timer));
     return 0; // Continue tracing
   } else if (what == PyTrace_RETURN) {
     event_str = "RETURN";
     if (filtering_in_c(frame, &func_name) == 0) {
       eztrace_python_leave(func_name);
     }
-    end_timer(&timer_calc_2, &(my_timers.tracer_timer));
+    end_timer(&timer_calc_1, &(my_timers.tracer_timer));
     return 0; // Continue tracing
   } else {
-    end_timer(&timer_calc_2, &(my_timers.tracer_timer));
+    end_timer(&timer_calc_1, &(my_timers.tracer_timer));
     return 0; // Continues tracing
   }
 }
