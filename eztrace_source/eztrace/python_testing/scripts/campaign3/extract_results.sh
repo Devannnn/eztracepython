@@ -61,7 +61,7 @@ clib_overhead=$(echo "$c_part_overhead - $c_remaining" | bc)
   echo -e "Python_Filtering" $python_filtering_overhead
   echo -e "Python_Remaining" $python_remaining_overhead
   echo -e "Call_from_Python_to_C" $clib_overhead
-  echo -e "Search_function_overhead" $search_function_overhead
+  echo -e "Search_Function" $search_function_overhead
   echo -e "C_Part_Remaining" $c_remaining
 } > "$OUTPUT_FILE"
 

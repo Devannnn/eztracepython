@@ -15,7 +15,7 @@ else:
 # VARIABLES
 CAMPAIGN_RESULTS="../../results/campaign4"
 TITLE = f'[CAMPAIGN 4] Repartition of the execution time of the script {script_name}'
-COLORS = ['#D32F2F', '#388E3C', '#FFA000', '#8D6E63', '#7B1FA2', '#1976D2']
+COLORS = ['#D32F2F', '#1976D2', '#7B1FA2', '#388E3C', '#FFA000', "#FF4081", '#8D6E63']
 BAR_WIDTH=0.6
 
 # VÉRIFICATION DE L'EXISTENCE DU FICHIER

@@ -58,7 +58,8 @@ clib_overhead=$(echo "$c_part_overhead - $c_remaining" | bc)
   echo -e "Python_Conversion" $python_conversion_overhead
   echo -e "Python_Remaining" $python_remaining_overhead
   echo -e "Call_from_Python_to_C" $clib_overhead
-  echo -e "C_Part" $c_remaining
+  echo -e "Search_Function" $search_function_overhead
+  echo -e "C_Part_Remaining" $c_remaining
 } > "$OUTPUT_FILE"
 
 exit 0
