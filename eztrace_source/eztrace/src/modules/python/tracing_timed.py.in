@@ -76,11 +76,11 @@ def get_module_filter():
 
 
 def get_source_filter():
-    return os.environ.get("EZTPY_SOURCE_FILTER")
+    return os.environ.get("EZTPY_SOURCE_FILTER", None)
 
 
 def get_caller_filter():
-    return os.environ.get("EZTPY_CALLER_FILTER")
+    return os.environ.get("EZTPY_CALLER_FILTER", None)
 
 
 # Get filters
@@ -123,7 +123,15 @@ def filtering(frame, event):
     # caller filter
     caller_tracing = dic_filter["caller"]
     if caller_tracing:
-        caller_name = frame.f_code.co_filename
+        caller = frame.f_back
+        if (caller is not None):
+            caller_filename = caller.f_code.co_filename
+            if (caller_filename is not None):
+                caller_filename = caller_filename.split("/")[-1]
+                source_filename = dic_filter.get(
+                    'base_filename').split("/")[-1]
+                if (caller_filename != source_filename):
+                    return None
 
     # function filter
     functions_to_trace = dic_filter["functions"]
