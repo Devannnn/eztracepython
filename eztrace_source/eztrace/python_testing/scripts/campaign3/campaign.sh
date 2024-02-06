@@ -2,7 +2,7 @@
 
 # VARIABLES
 SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
-TYPES=("PYTHON" "FILTERING_PYTHON_TIMERS")
+TYPES=("PYTHON" "TRACING_PYTHON_LL")
 CAMPAIGN_NUMBER=3
 DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
 
