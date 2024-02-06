@@ -1,4 +1,3 @@
-find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
 include_directories(${Python3_INCLUDE_DIRS})
 
 # Full C Tracer library
