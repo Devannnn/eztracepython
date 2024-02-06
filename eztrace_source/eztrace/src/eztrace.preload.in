@@ -172,8 +172,10 @@ elif [ $python_found == 1 ]; then
         OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing_full_c.py" "$new_prog_name" "$@"
       elif [[ "${EZTRACEPYTHON_TESTING}" == "TRACING_FULL_C_TIMERS" ]]; then
         OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing_full_c_timed.py" "$new_prog_name" "$@"
+      elif [[ "${EZTRACEPYTHON_TESTING}" == "TRACING_PYTHON_LL" ]]; then
+        OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing_full_c_timed.py" "$new_prog_name" "$@"
       else
-        OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing.py" "$new_prog_name" "$@"
+        OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing_linked_list.py" "$new_prog_name" "$@"
     fi
     else
       OMP_TOOL_LIBRARIES="$files" @LD_PRELOAD_NAME@=$ld_preload EZTRACE_TRACE="$EZTRACE_TRACE" $python_executable "${bindir}/tracing.py" "$new_prog_name" "$@"

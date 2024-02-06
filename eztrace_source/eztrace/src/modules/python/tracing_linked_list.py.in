@@ -1,0 +1,173 @@
+#!/usr/bin/env python
+# encoding: utf-8
+import sys
+import os
+import re
+import ctypes
+import importlib.util
+
+# Verify args
+if len(sys.argv) > 1:
+    python_file = sys.argv[1]
+    sys.argv[1:] = sys.argv[2:]
+else:
+    print("<Usage> tracing.py python_file arg1 arg2 ...")
+    exit()
+
+# Call to the shared library
+libdir = "@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@"
+python_c_path = libdir + "/libeztrace-python-linked-list.so"
+c_trace_lib = ctypes.CDLL(python_c_path)
+source_module_name = f"eztracepython_{python_file.split('/')[-1]}"
+
+# Definition of the function arguments and the return type for both functions
+c_trace_lib.eztrace_python_enter.argtypes = [ctypes.c_char_p]
+c_trace_lib.eztrace_python_enter.restype = ctypes.c_void_p
+c_trace_lib.eztrace_python_leave.argtypes = [ctypes.c_char_p]
+c_trace_lib.eztrace_python_leave.restype = ctypes.c_void_p
+
+
+def get_filter_content(filter_file):
+    with open(filter_file, 'r') as file:
+        filecontent = file.read()
+        function_filter_content = re.sub(
+            r'[\s]+', ' ', filecontent).split(" ")
+        function_filter_content = list(filter(None, function_filter_content))
+        return function_filter_content
+
+
+def get_function_filter():
+    function_filter = os.environ.get("EZTPY_FUNCTION_FILTER")
+    if function_filter:
+        textfile_pattern = r'\b\S*\.txt\b'
+        if re.search(textfile_pattern, function_filter):
+            function_filter_content = get_filter_content(function_filter)
+        else:
+            function_filter_content = function_filter.split(" ")
+        function_name_pattern = re.compile(r'^[a-zA-Z_]\w*$')
+        for function in function_filter_content:
+            if (not function_name_pattern.match(function)):
+                print(
+                    f"[Warning] Invalid function name found : '{function}' will be ignored")
+                function_filter_content.remove(function)
+        return function_filter_content
+    else:
+        return None
+
+
+def get_module_filter():
+    module_filter = os.environ.get("EZTPY_MODULE_FILTER")
+    if module_filter:
+        textfile_pattern = r'\b\S*\.txt\b'
+        if re.search(textfile_pattern, module_filter):
+            module_filter_content = get_filter_content(module_filter)
+        else:
+            module_filter_content = module_filter.split(" ")
+        module_name_pattern = re.compile(r'^[a-zA-Z_]\w*$')
+        for module in module_filter_content:
+            if (not module_name_pattern.match(module)):
+                print(
+                    f"[Warning] Invalid module name found : '{module}' will be ignored")
+                module_filter_content.remove(module)
+        return module_filter_content
+    else:
+        return None
+
+
+def get_source_filter():
+    return os.environ.get("EZTPY_SOURCE_FILTER")
+
+
+def get_caller_filter():
+    return os.environ.get("EZTPY_CALLER_FILTER")
+
+
+# Get filters
+functions_to_trace = get_function_filter()
+modules_to_trace = get_module_filter()
+source_tracing = get_source_filter()
+caller_tracing = get_caller_filter()
+dic_filter = {
+    "base_module": source_module_name,
+    "base_filename": python_file,
+    "functions": functions_to_trace,
+    "modules": modules_to_trace,
+    "source": source_tracing,
+    "caller": caller_tracing
+}
+
+
+def filtering(frame, event):
+    global dic_filter
+
+    # events filter
+    if (event != 'call') and (event != 'return'):
+        return None
+
+    # importlib filter
+    module_name = frame.f_globals.get('__name__', None)
+    if module_name is not None and module_name.startswith("importlib"):
+        return None
+
+    # write filter
+    func_name = frame.f_code.co_name
+    if func_name == 'write':
+        return None
+
+    # source filter
+    source_tracing = dic_filter["source"]
+    source_module_name = dic_filter["base_module"]
+    if (source_tracing and module_name != source_module_name):
+        return None
+
+    # caller filter
+    caller_tracing = dic_filter["caller"]
+    source_filename = dic_filter["base_filename"]
+    if caller_tracing:
+        caller_filename = frame.f_code.co_filename
+        if (caller_filename is not None and caller_filename != source_filename):
+            return None
+
+    # function filter
+    functions_to_trace = dic_filter["functions"]
+    if functions_to_trace is not None:
+        if func_name not in functions_to_trace:
+            return None
+
+    # module filter
+    modules_to_trace = dic_filter["modules"]
+    if modules_to_trace is not None:
+        if module_name not in modules_to_trace:
+            return None
+
+    # return if not filtered
+    return func_name
+
+# Define tracer function
+
+
+def tracer(frame, event, arg):
+
+    # FILTERING
+    func_name = filtering(frame, event)
+    if func_name is None:
+        return None
+
+    # TRACING
+    if (event == 'call'):
+        c_trace_lib.eztrace_python_enter(func_name.encode('utf-8'))
+    if (event == 'return'):
+        c_trace_lib.eztrace_python_leave(func_name.encode('utf-8'))
+    return tracer
+
+
+# Import tested script as a module and executes it
+spec = importlib.util.spec_from_file_location(source_module_name, python_file)
+foo = importlib.util.module_from_spec(spec)
+sys.settrace(tracer)
+sys._getframe().f_trace = tracer
+spec.loader.exec_module(foo)
+
+# Disable tracing and clean C structures
+sys.settrace(None)
+c_trace_lib.free_list()
