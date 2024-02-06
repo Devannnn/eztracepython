@@ -109,7 +109,7 @@ void add_function(char* name) {
   }
   strncpy(new_function->name, name, NAME_SIZE - 1);
   new_function->name[NAME_SIZE - 1] = '\0';
-  new_function->id = rand();
+  new_function->id = ezt_otf2_register_function(name);
   // Insert into the hash table
   unsigned int index = hash_function(name, HASH_TABLE_SIZE);
   new_function->next = function_hash_table[index];
