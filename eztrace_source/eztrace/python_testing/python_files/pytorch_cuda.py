@@ -19,6 +19,9 @@ class SimpleNet(nn.Module):
 
 if torch.cuda.is_available():
     device = torch.device("cuda")
+else:
+    print("Cuda not available")
+    raise SystemExit(-1)
 
 model = SimpleNet()
 
