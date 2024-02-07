@@ -1,22 +1,21 @@
 find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
 
-execute_process(
-    COMMAND ${Python3_EXECUTABLE} -c "import sys; print(sys.version)"
-    OUTPUT_VARIABLE PYTHON_VERSION_FULL
-    OUTPUT_STRIP_TRAILING_WHITESPACE
-)
+# Extract major and minor version components
+if("${Python3_VERSION}" MATCHES "^([0-9]+)\\.([0-9]+)\\.[0-9]+")
+    set(PYTHON_MAJOR_VERSION "${CMAKE_MATCH_1}")
+    set(PYTHON_MINOR_VERSION "${CMAKE_MATCH_2}")
+else()
+    message(FATAL_ERROR "Failed to extract major and minor versions from Python3_VERSION.")
+endif()
 
-# Parse the Python version string to get major, minor, and micro version numbers
-string(REGEX MATCH "([0-9]+)\\.([0-9]+)\\.([0-9]+)" PYTHON_VERSION_MATCH "${PYTHON_VERSION_FULL}")
-set(PYTHON_VERSION_MAJOR ${CMAKE_MATCH_1})
-set(PYTHON_VERSION_MINOR ${CMAKE_MATCH_2})
-set(PYTHON_VERSION_MICRO ${CMAKE_MATCH_3})
-
-message(STATUS "Python version = ${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}.${PYTHON_VERSION_MICRO}")
+# Convert major and minor versions into an integer
+math(EXPR PYTHON_VERSION_INT "${PYTHON_MAJOR_VERSION} * 100 + ${PYTHON_MINOR_VERSION}")
 
 include_directories(${Python3_INCLUDE_DIRS})
 
 # Full C Tracer library
+
+configure_file(eztpy_config.h.in eztpy_config.h @ONLY)
 
 add_library(eztrace-python-new SHARED
   eztrace_python.c
@@ -34,6 +33,7 @@ target_link_libraries(eztrace-python-new
 target_include_directories(eztrace-python-new
   PRIVATE
   ${CMAKE_SOURCE_DIR}/src/core/include/eztrace-core/
+  ${CMAKE_CURRENT_BINARY_DIR}
 )
 
 # Python tracer library (for testing)

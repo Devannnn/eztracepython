@@ -8,6 +8,7 @@
 
 #include <Python.h>
 #include <errno.h>
+#include <eztpy_config.h>
 #include <eztrace-core/eztrace_config.h>
 #include <eztrace-instrumentation/pptrace.h>
 #include <eztrace-lib/eztrace.h>
@@ -512,6 +513,13 @@ static PyObject* unset_tracer(PyObject* self, PyObject* args) {
   Py_RETURN_NONE; // Return None to indicate success
 }
 
+static PyObject* print_python_version(PyObject* self, PyObject* args) {
+#if defined(PYTHON_VERSION_INT)
+  printf("Python version = %d \n", PYTHON_VERSION_INT);
+#endif
+  Py_RETURN_NONE;
+}
+
 PPTRACE_START_INTERCEPT_FUNCTIONS(python)
 PPTRACE_END_INTERCEPT_FUNCTIONS(python)
 
@@ -552,6 +560,7 @@ static PyMethodDef module_methods[] = {
     {"register_filters", register_filters, METH_VARARGS, "Populate filter data from environment variables set by user"},
     {"print_filters", print_filters, METH_NOARGS, "Print filters registered by the module"},
     {"print_timers", print_timers, METH_NOARGS, "Print C function timers"},
+    {"print_python_version", print_python_version, METH_NOARGS, "Prints detected python version"},
     {NULL, NULL, 0, NULL} // Sentinel
 };
 
