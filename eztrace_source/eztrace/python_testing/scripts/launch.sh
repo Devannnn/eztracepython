@@ -18,6 +18,9 @@ cd "../campaign4"
 cd "../campaign5"
 ./campaign.sh
 
+cd "../campaign6"
+./campaign.sh
+
 # END THE CAMPAIGN
 echo -e "\e[1;41m  \e[1;33m =============================================================== \e[0m "
 echo -e "\e[1;41m  \e[1;33m ===                 STOPPING CAMPAIGNS                      === \e[0m "

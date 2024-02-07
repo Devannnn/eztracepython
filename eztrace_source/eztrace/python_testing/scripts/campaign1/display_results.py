@@ -30,7 +30,7 @@ plt.figure(figsize=(10, 6))
 
 # DISPLAY
 colors = ['#D32F2F', '#388E3C', '#1976D2', '#FFA000']
-LABELS = ['PYTHON', 'PYTHON + INSTRUMENTATION', 'PYTHON + INSTRUMENTATION + FILTERING', 'PYTHON + INSTRUMENTATION + FILTERING + REGISTERING']
+LABELS = ['PYTHON', 'INSTRUMENTATION', 'FILTERING', 'FULL']
 
 for i in range(len(df['SCRIPT'])):
     plt.bar(LABELS[i], df['RESULT'][i], color=colors[i])
