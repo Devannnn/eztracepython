@@ -1,4 +1,19 @@
 find_package(Python3 COMPONENTS Interpreter Development REQUIRED)
+
+execute_process(
+    COMMAND ${Python3_EXECUTABLE} -c "import sys; print(sys.version)"
+    OUTPUT_VARIABLE PYTHON_VERSION_FULL
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
+# Parse the Python version string to get major, minor, and micro version numbers
+string(REGEX MATCH "([0-9]+)\\.([0-9]+)\\.([0-9]+)" PYTHON_VERSION_MATCH "${PYTHON_VERSION_FULL}")
+set(PYTHON_VERSION_MAJOR ${CMAKE_MATCH_1})
+set(PYTHON_VERSION_MINOR ${CMAKE_MATCH_2})
+set(PYTHON_VERSION_MICRO ${CMAKE_MATCH_3})
+
+message(STATUS "Python version = ${PYTHON_VERSION_MAJOR}.${PYTHON_VERSION_MINOR}.${PYTHON_VERSION_MICRO}")
+
 include_directories(${Python3_INCLUDE_DIRS})
 
 # Full C Tracer library
