@@ -41,11 +41,11 @@ plt.title(TITLE, fontsize=16, fontweight='bold')
 plt.legend(handles=BAR_WITH_LEGEND, title="Duration (in seconds)", loc='upper left')
 
 if script_name == "numpy_nn":
-    plt.ylim(0, 3)
+    plt.ylim(0, 2.3)
 if script_name == "simple_calls_many":
-    plt.ylim(0, 45)
+    plt.ylim(0, 40)
 if script_name == "pytorch_nn":
-    plt.ylim(0, 100)
+    plt.ylim(0, 60)
 
 # SAVE
 output_file = f'{CAMPAIGN_RESULTS}/c4_result_{script_name}.png'
