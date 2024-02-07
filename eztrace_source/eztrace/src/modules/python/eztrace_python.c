@@ -402,14 +402,24 @@ int filtering_in_c(PyFrameObject* frame, char** function_name) {
   start_timer(&timer_calc_0);
   const char* module_name = NULL;
 
-  // Extract module name from frame
+// Extract module name from frame
+#if PYTHON_VERSION_INT < 311
   PyObject* module_name_obj = PyDict_GetItemString(frame->f_globals, "__name__");
+#elif PYTHON_VERSION_INT >= 311
+  PyObject* frame_globals = PyFrame_GetGlobals(frame);
+  PyObject* module_name_obj = PyDict_GetItemString(frame_globals, "__name__");
+#endif
   if (module_name_obj != NULL && PyUnicode_Check(module_name_obj)) {
     module_name = PyUnicode_AsUTF8(module_name_obj);
   }
 
-  // Extract function name from frame
+// Extract function name from frame
+#if PYTHON_VERSION_INT < 311
   const char* func_name = PyUnicode_AsUTF8(frame->f_code->co_name);
+#elif PYTHON_VERSION_INT >= 311
+  PyCodeObject* code_object = PyFrame_GetCode(frame);
+  const char* func_name = PyUnicode_AsUTF8(code_object->co_name);
+#endif
   if (func_name == NULL) {
     PyErr_SetString(PyExc_RuntimeError, "Failed to get valid function name from frame->f_code->co_name");
     PyErr_Print();
@@ -436,8 +446,18 @@ int filtering_in_c(PyFrameObject* frame, char** function_name) {
 
   // caller filter
   if (my_filters.caller_filter == 1) {
-    if (frame->f_back != NULL) {
-      const char* caller_filename_const = PyUnicode_AsUTF8(frame->f_back->f_code->co_filename);
+#if PYTHON_VERSION_INT < 311
+    PyFrameObject* back_frame = frame->f_back;
+#elif PYTHON_VERSION_INT >= 311
+    PyFrameObject* back_frame = PyFrame_GetBack(frame);
+#endif
+    if (back_frame != NULL) {
+#if PYTHON_VERSION_INT < 311
+      const char* caller_filename_const = PyUnicode_AsUTF8(back_frame->f_code->co_filename);
+#elif PYTHON_VERSION_INT >= 311
+      PyCodeObject* back_frame_code = PyFrame_GetCode(back_frame);
+      const char* caller_filename_const = PyUnicode_AsUTF8(back_frame_code->co_filename);
+#endif
       if (caller_filename_const != NULL) {
         char* caller_filename = strdup(caller_filename_const);
         if (caller_filename == NULL) {
@@ -574,5 +594,8 @@ static struct PyModuleDef eztracepython = {PyModuleDef_HEAD_INIT,
 // Module initialization function
 PyMODINIT_FUNC
 PyInit_eztracepython(void) {
+#ifndef PYTHON_VERSION_INT
+#error "PYTHON_VERSION_INT constant is not defined! Please define it."
+#endif
   return PyModule_Create(&eztracepython);
 };
