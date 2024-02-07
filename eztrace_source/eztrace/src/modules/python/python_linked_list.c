@@ -28,7 +28,6 @@ DECLARE_CURRENT_MODULE;
 
 #define NAME_SIZE 100
 #define LINE_SIZE 1000
-#define HASH_TABLE_SIZE 10000
 
 struct filters {
   int function_count;
@@ -424,7 +423,7 @@ static void _python_init(void) __attribute__((constructor));
 static void _python_init(void) {
   char* timer_str = getenv("EZTRACEPYTHON_TESTING");
   if (timer_str) {
-    if (strcmp(timer_str, "FILTERING_PYTHON_TIMERS") == 0 || strcmp(timer_str, "FILTERING_C_TIMERS") == 0) {
+    if (strcmp(timer_str, "FILTERING_PYTHON_TIMERS") == 0 || strcmp(timer_str, "FILTERING_C_TIMERS") == 0 || strcmp(timer_str, "TRACING_PYTHON_LL") == 0) {
       timer_enabled = 1;
     }
   }
