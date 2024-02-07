@@ -43,7 +43,7 @@ plt.legend(handles=BAR_WITH_LEGEND, title="Duration (in seconds)", loc='upper le
 if script_name == "numpy_nn":
     plt.ylim(0, 3)
 if script_name == "simple_calls_many":
-    plt.ylim(0, 40)
+    plt.ylim(0, 45)
 if script_name == "pytorch_nn":
     plt.ylim(0, 100)
 
