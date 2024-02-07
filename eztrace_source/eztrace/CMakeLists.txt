@@ -157,15 +157,10 @@ if (EZTRACE_ENABLE_OMPT)
 endif()
 
 if (EZTRACE_ENABLE_PYTHON)
-  # Try to find python3
-  find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
-  if(NOT Python3_FOUND)
-      message(FATAL_ERROR "Python 3 was not found. Please download it from https://www.python.org/downloads/ and install it.")
-  else()
-      message(STATUS "Python3 Found")
-      message(STATUS "Python3_EXECUTABLE : ${Python3_EXECUTABLE}")
-      message(STATUS "Python3_INCLUDE_DIRS : ${Python3_INCLUDE_DIRS}")
-      message(STATUS "Python3_LIBRARIES : ${Python3_LIBRARIES}")
+  # Try to find python or python3
+  find_package(Python REQUIRED COMPONENTS Interpreter)
+  if(NOT Python_FOUND)
+      message(FATAL_ERROR "Python was not found. Please download it from https://www.python.org/downloads/ and install it.")
   endif()
 endif()
 
