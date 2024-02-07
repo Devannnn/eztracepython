@@ -3,6 +3,7 @@
 import sys
 import importlib.util
 import os
+import time
 
 # Verify args
 if len(sys.argv) > 1:
@@ -18,6 +19,7 @@ libdir = "@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_LIBDIR@/libeztrace-python-new.so
 eztpy_spec = importlib.util.spec_from_file_location(eztpy_module_name, libdir)
 eztpy_module = importlib.util.module_from_spec(eztpy_spec)
 sys.modules[eztpy_module_name] = eztpy_module
+exec_timer = 0
 
 # Get filters and pass module name
 source_module_name = f"eztracepython_{python_file.split('/')[-1].split('.')[0]}"
@@ -28,14 +30,19 @@ eztpy_module.register_filters(source_module_name, source_filename)
 test_spec = importlib.util.spec_from_file_location(
     source_module_name, python_file)
 test_module = importlib.util.module_from_spec(test_spec)
+
+start_time = time.time()
 eztpy_module.set_tracer()
 test_spec.loader.exec_module(test_module)
 
 # Disable tracing and clean C structures
 eztpy_module.unset_tracer()
+end_time = time.time()
+exec_timer += end_time - start_time
 
 # Print timers
 eztpy_module.print_timers()
+print("module execution = " + exec_timer + " s ")
 
 # Cleanup
 eztpy_module.cleanup()
