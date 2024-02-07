@@ -14,7 +14,7 @@ else:
 
 # VARIABLES
 CAMPAIGN_RESULTS = "../../results/campaign6"
-TITLE = f'[CAMPAIGN 6] Repartition of the execution time of the script {script_name}'
+TITLE = f'[CAMPAIGN 6] Repartition of the execution time of {script_name}'
 COLORS = ['#D32F2F', '#1976D2', '#7B1FA2',
           '#388E3C', '#FFA000', "#FF4081", '#8D6E63', '#FFEB3B']
 BAR_WIDTH = 0.6
