@@ -31,7 +31,7 @@ plt.bar("PYTHON", dataframe['OVERHEAD'][0], color='#D32F2F', width=BAR_WIDTH)
 bottom = 0
 BAR_WITH_LEGEND=[]
 for i in range(0, len(dataframe['OVERHEAD'])):
-    BAR_LABEL=dataframe['PART'][i] + ': ' + dataframe['OVERHEAD'][i].astype(str)
+    BAR_LABEL=dataframe['PART'][i] + ': ' + round(dataframe['OVERHEAD'][i], 3).astype(str)
     BAR = plt.bar("FULL", dataframe['OVERHEAD'][i], bottom=bottom, color=COLORS[i], label=BAR_LABEL, width=BAR_WIDTH)
     BAR_WITH_LEGEND.append(BAR)
     bottom += dataframe['OVERHEAD'][i]
@@ -45,7 +45,7 @@ if script_name == "numpy_nn":
 if script_name == "simple_calls_many":
     plt.ylim(0, 40)
 if script_name == "pytorch_nn":
-    plt.ylim(0, 70)
+    plt.ylim(0, 100)
 
 # SAVE
 output_file = f'{CAMPAIGN_RESULTS}/c3_result_{script_name}.png'
