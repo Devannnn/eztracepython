@@ -90,6 +90,7 @@ source_tracing = get_source_filter()
 caller_tracing = get_caller_filter()
 dic_filter = {
     "base_module": source_module_name,
+    "base_filename": python_file,
     "functions": functions_to_trace,
     "modules": modules_to_trace,
     "source": source_tracing,
