@@ -42,7 +42,7 @@ exec_timer += end_time - start_time
 
 # Print timers
 eztpy_module.print_timers()
-print("module execution = " + exec_timer + " s ")
+print((f'exec_timer: {exec_timer}\n'))
 
 # Cleanup
 eztpy_module.cleanup()
