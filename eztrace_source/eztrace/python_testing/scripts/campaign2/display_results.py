@@ -20,6 +20,15 @@ if not os.path.exists(data_file):
 # VARIABLES
 CAMPAIGN_RESULTS="../../results/campaign2"
 TITLE = f'[CAMPAIGN 2] Repartition of the execution time of {script_name}'
+SUBTITLE=""
+
+if script_name == "numpy_nn":
+    SUBTITLE="137910 events | 24005 events not filtered (17.4%)"
+if script_name == "simple_calls_many":
+    SUBTITLE="8040000 events | 40000 events not filtered (0.5%)"
+if script_name == "pytorch_nn":
+    SUBTITLE="1103482 events | 38530 events not filtered (3.5%)"
+
 xlabel = 'Nom du script'
 ylabel = 'Temps (s)'
 
@@ -40,6 +49,7 @@ for i in range(len(df['SCRIPT'])):
 plt.grid(axis='y', linestyle='--', alpha=0.3)
 plt.xlabel(xlabel)
 plt.ylabel(ylabel)
+plt.suptitle(SUBTITLE)
 plt.title(TITLE, fontsize=16, fontweight='bold')
 plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/2)
 plt.legend(title="Scripts", loc='upper left')
