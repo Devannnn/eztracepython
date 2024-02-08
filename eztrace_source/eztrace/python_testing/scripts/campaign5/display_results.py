@@ -12,38 +12,45 @@ else:
     print("Usage: display_results.py <data_file> <script_name>")
     exit()
 
+# VARIABLES
+CAMPAIGN_RESULTS = "../../results/campaign5"
+TITLE = f'[CAMPAIGN 5] Repartition of the execution time of {script_name}'
+COLORS = ['#D32F2F', '#7B1FA2', '#388E3C', "#FF4081", '#8D6E63', '#FFEB3B', '#75e6cb']
+BAR_WIDTH = 0.6
+
 # VÉRIFICATION DE L'EXISTENCE DU FICHIER
 if not os.path.exists(data_file):
-    print(f"[ERROR] In {sys.argv[0]}, the following file does not exist : {data_file}")
+    print(
+        f"[ERROR] In {sys.argv[0]}, the following file does not exist : {data_file}")
     exit()
 
-# VARIABLES
-CAMPAIGN_RESULTS="../../results/campaign5"
-TITLE = f'[CAMPAIGN 5] Repartition of the execution time of {script_name}'
-xlabel = 'Nom du script'
-ylabel = 'Temps (s)'
+# DISPLAY DATA
+dataframe = pd.read_csv(data_file, sep='\s+', skiprows=1,
+                        names=['PART', 'OVERHEAD'])
+plt.figure(figsize=(10, 8))
+plt.bar("PYTHON", dataframe['OVERHEAD'][0], color='#D32F2F', width=BAR_WIDTH)
 
-# FETCH DATA
-df = pd.read_csv(data_file, sep='\s+', skiprows=2, names=['SCRIPT', 'RESULT'])
-df_diff = df[['SCRIPT', 'RESULT']]
-plt.figure(figsize=(12, 8)) 
+bottom = 0
+BAR_WITH_LEGEND = []
+for i in range(0, len(dataframe['OVERHEAD'])):
+    BAR_LABEL = dataframe['PART'][i] + ': ' + \
+        round(dataframe['OVERHEAD'][i], 3).astype(str)
+    BAR = plt.bar("FULL", dataframe['OVERHEAD'][i], bottom=bottom,
+                  color=COLORS[i], label=BAR_LABEL, width=BAR_WIDTH)
+    BAR_WITH_LEGEND.append(BAR)
+    bottom += dataframe['OVERHEAD'][i]
 
-# DISPLAY
-COLORS = ['#D32F2F', '#1976D2', '#7B1FA2', '#388E3C', '#FFA000', '#8D6E63']
-LABELS = ['PYTHON', 'FULL', 'FULL + FILTERING_FUNCTIONS_IN_PYTHON', 'FULL_IN_C', 'FULL_IN_C + FILTERING_FUNCTIONS_IN_C']
-
-for i in range(len(df['SCRIPT'])):
-    plt.bar(df['SCRIPT'][i], df['RESULT'][i], color=COLORS[i], label=LABELS[i])
-    plt.text(df['SCRIPT'][i], df['RESULT'][i] + 0.01 * max(df['RESULT']),
-             f"{df['RESULT'][i]:.3f} s", ha='center', va='bottom')
-
-plt.grid(axis='y', linestyle='--', alpha=0.3)
-plt.xlabel(xlabel)
-plt.ylabel(ylabel)
+# DISPLAY META INFORMATION
 plt.title(TITLE, fontsize=16, fontweight='bold')
-plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/4)
-plt.ylim(0, max(df['RESULT']) + max(df['RESULT'])/2)
-plt.legend(title="Scripts", loc='upper left')
+plt.legend(handles=BAR_WITH_LEGEND,
+           title="Duration (in seconds)", loc='upper left')
+
+if script_name == "numpy_nn":
+    plt.ylim(0, 2.3)
+if script_name == "simple_calls_many":
+    plt.ylim(0, 40)
+if script_name == "pytorch_nn":
+    plt.ylim(0, 60)
 
 # SAVE
 output_file = f'{CAMPAIGN_RESULTS}/c5_result_{script_name}.png'

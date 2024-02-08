@@ -48,6 +48,7 @@ c_part_overhead=$(grep "c_part" "$FILE" | awk '{print $2}')
 python_filtering_overhead=$(grep "filtering_timer" "$FILE" | awk '{print $2}')
 
 ## COMPUTE USEFUL DATA
+eztrace_part=$(echo "$eztrace_python_enter + $eztrace_python_leave" | bc)
 full_overhead=$(echo "$execution_time - $vanilla_time" | bc)
 c_remaining=$(echo "$eztrace_python_enter + $eztrace_python_leave + $register_filters_overhead + $free_list_overhead" | bc)
 python_remaining_overhead=$(echo "$full_overhead - ($c_part_overhead + $python_conversion_overhead + $python_filtering_overhead)" | bc)
@@ -62,6 +63,7 @@ clib_overhead=$(echo "$c_part_overhead - $c_remaining - $search_function_overhea
   echo -e "Python_Remaining" $python_remaining_overhead
   echo -e "Call_from_Python_to_C" $clib_overhead
   echo -e "Search_Function" $search_function_overhead
+  echo -e "EZTrace" $eztrace_part
   echo -e "C_Part_Remaining" $c_remaining
 } > "$OUTPUT_FILE"
 

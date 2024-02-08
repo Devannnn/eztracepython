@@ -1,0 +1,8 @@
+[1;42m[1;33m Results for numpy_nn.py [0m
+[1;41m[1;33m Performance [0m
+SCRIPT               RESULT              
+PYTHON               0.744s              
+FULL                 1.444s              
+FULL+FILTER          1.065s              
+FULL_IN_C            0.932s              
+FULL_IN_C+FILTER     0.969s              

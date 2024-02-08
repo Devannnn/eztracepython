@@ -2,7 +2,7 @@
 
 # VARIABLES
 SCRIPTS_TO_TEST=("numpy_nn" "simple_calls_many" "pytorch_nn")
-TYPES=("PYTHON" "FULL" "FULL+FILTER" "FULL_IN_C" "FULL_IN_C+FILTER")
+TYPES=("PYTHON" "TRACING_FULL_C" "TRACING_FULL_C_TIMERS")
 CAMPAIGN_NUMBER=5
 DATETIME=$(date +"%Y-%m-%d_%H:%M:%S")
 
@@ -56,7 +56,7 @@ echo -e "You can find you results under ${LOG_DIR} \n"
 display_result() {
     script_name=$1
     output_file="${DIR_RECAP_TRACE}/${script_name}_${DATETIME}.txt"
-    ./extract_results.sh $script_name $output_file | tee "${DIR_CAMPAIGN_RESULTS}/result_${script_name}.txt"
+    ./extract_results.sh $script_name $output_file
     python3 display_results.py $script_name $output_file
 }
 

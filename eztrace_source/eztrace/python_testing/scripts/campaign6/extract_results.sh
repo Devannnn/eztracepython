@@ -1,12 +1,12 @@
 #!/bin/bash
 
 # VARIABLES
-TRACING_FULL_C="TRACING_FULL_C"
-TRACING_FULL_C_TIMERS="TRACING_FULL_C_TIMERS"
+TYPES=("PYTHON" "FULL" "FULL+FILTER" "FULL_IN_C" "FULL_IN_C+FILTER")
 
 # FOLDER NAMES
-LOG_DIR="../../logs"
+LOG_DIR="./../../logs"
 TIMES_TRACE_DIR="$LOG_DIR/times_trace"
+OTF2_TRACE_DIR="$LOG_DIR/otf2_trace"
 
 # ARGUMENTS
 if [ $# -ne 2 ]; then
@@ -15,7 +15,11 @@ if [ $# -ne 2 ]; then
 fi
 SCRIPT_NAME=$1
 OUTPUT_FILE=$2
+if [ -e "$OUTPUT_FILE" ]; then
+    rm "$OUTPUT_FILE"
+fi
 
+# EXTRACT RESULTS
 convert_to_seconds() {
     local duration=$1
     local minutes=$(echo "$duration" | cut -dm -f1)
@@ -27,54 +31,18 @@ convert_to_seconds() {
     echo "$total_seconds"
 }
 
-# EXTRACT RESULTS
-FILE="${TIMES_TRACE_DIR}/PYTHON_${SCRIPT_NAME}.txt"
-vanilla_time=$(convert_to_seconds "$(grep "real" "$FILE" | awk '{print $2}')")
+# DISPLAY RESULTS TABLE
+echo -e "\e[1;42m\e[1;33m Results for ${SCRIPT_NAME}.py \e[0m"
+echo -e "\e[1;41m\e[1;33m Performance \e[0m"
+echo "${SCRIPT_NAME}.py" >> "$OUTPUT_FILE"
+printf "%-20s %-20s\n" "SCRIPT" "RESULT"
+echo -e "SCRIPT RESULT">> "$OUTPUT_FILE"
 
-FILE="${TIMES_TRACE_DIR}/${TRACING_FULL_C}_${SCRIPT_NAME}.txt"
-execution_notimers_time=$(convert_to_seconds "$(grep "real" "$FILE" | awk '{print $2}')")
-
-FILE="${TIMES_TRACE_DIR}/${TRACING_FULL_C_TIMERS}_${SCRIPT_NAME}.txt"
-execution_time=$(convert_to_seconds "$(grep "real" "$FILE" | awk '{print $2}')")
-
-## RETRIEVE C TIMERS
-FILE="${TIMES_TRACE_DIR}/C_REPARTITION_${SCRIPT_NAME}.txt"
-tracer=$(grep "tracer" "$FILE" | awk '{print $2}')
-filtering=$(grep "filtering" "$FILE" | awk '{print $2}')
-eztrace_python_enter=$(grep "eztrace_python_enter" "$FILE" | awk '{print $2}')
-eztrace_python_leave=$(grep "eztrace_python_leave" "$FILE" | awk '{print $2}')
-search_function_overhead=$(grep "search_function" "$FILE" | awk '{print $2}')
-register_filters_overhead=$(grep "register_filters" "$FILE" | awk '{print $2}')
-free_list_overhead=$(grep "free_list" "$FILE" | awk '{print $2}')
-
-## RETRIEVE PYTHON TIMERS
-c_part_total=$(grep "exec_timer" "$FILE" | awk '{print $2}')
-
-## COMPUTE USEFUL DATA
-eztrace_part=$(echo "$eztrace_python_enter + $eztrace_python_leave" | bc)
-full_overhead=$(echo "$execution_time - $vanilla_time" | bc)
-timer_overhead=$(echo "$execution_time - $execution_notimers_time" | bc)
-tracer_time=$(echo "$tracer - $eztrace_python_enter - $eztrace_python_leave - $filtering - $search_function_overhead" | bc)
-total_c_timers=$(echo "$tracer + $register_filters_overhead + $free_list_overhead" | bc)
-remaining_c=$(echo "$c_part_total - $total_c_timers - $timer_overhead" | bc)
-if [ $(echo "$remaining_c < 0" | bc) -eq 1 ]; then
-    remaining_c=0
-fi
-python_overhead=$(echo "$execution_time - $c_part_total" | bc)
-
-# SAVE DATA
-{
-  echo -e "PART OVERHEAD"
-  echo -e "Python_Execution" $vanilla_time
-  echo -e "Tracer" $tracer_time
-  echo -e "Filtering" $filtering
-  echo -e "Search_function" $search_function_overhead
-  echo -e "EZtrace_part" $eztrace_part
-  echo -e "Python_overhead" $python_overhead
-  echo -e "Timer_overhead" $timer_overhead
-  echo -e "Remaining" $remaining_c
-  
-  
-} > "$OUTPUT_FILE"
+for EZTRACEPYTHON_TESTING in "${TYPES[@]}"; do
+    FILE="${TIMES_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME}.txt"
+    RESULT=$(convert_to_seconds "$(grep "real" "$FILE" | awk '{print $2}')")
+    printf "%-20s %-20s\n" "$EZTRACEPYTHON_TESTING" "${RESULT}s"
+    echo "$EZTRACEPYTHON_TESTING $RESULT" >> "$OUTPUT_FILE"
+done
 
 exit 0
