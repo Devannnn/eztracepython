@@ -13,9 +13,9 @@ math(EXPR PYTHON_VERSION_INT "${PYTHON_MAJOR_VERSION} * 100 + ${PYTHON_MINOR_VER
 
 include_directories(${Python3_INCLUDE_DIRS})
 
-# Full C Tracer library
-
 configure_file(eztpy_config.h.in eztpy_config.h @ONLY)
+
+# Full C Tracer library
 
 add_library(eztrace-python-new SHARED
   eztrace_python.c
@@ -31,6 +31,27 @@ target_link_libraries(eztrace-python-new
 )
 
 target_include_directories(eztrace-python-new
+  PRIVATE
+  ${CMAKE_SOURCE_DIR}/src/core/include/eztrace-core/
+  ${CMAKE_CURRENT_BINARY_DIR}
+)
+
+# Full C Tracer library with no timers (perf)
+
+add_library(eztrace-python-perf SHARED
+  eztrace_python_perf.c
+)
+
+target_link_libraries(eztrace-python-perf
+  PRIVATE
+    dl
+    eztrace-core
+    eztrace-lib
+    eztrace-instrumentation
+    ${Python3_LIBRARIES}
+)
+
+target_include_directories(eztrace-python-perf
   PRIVATE
   ${CMAKE_SOURCE_DIR}/src/core/include/eztrace-core/
   ${CMAKE_CURRENT_BINARY_DIR}
@@ -83,6 +104,13 @@ install(TARGETS eztrace-python-new
   INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
+install(TARGETS eztrace-python-perf
+  LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
+
+
 install(TARGETS eztrace-python
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -111,6 +139,7 @@ configure_file(tracing_c_timed.py.in tracing_c_timed.py @ONLY)
 configure_file(tracing_full_c.py.in tracing_full_c.py @ONLY)
 configure_file(tracing_full_c_timed.py.in tracing_full_c_timed.py @ONLY)
 configure_file(tracing_linked_list.py.in tracing_linked_list.py @ONLY)
+configure_file(tracing_full_c_perf.py.in tracing_full_c_perf.py @ONLY)
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_filtering.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_test_instrumentation.py
@@ -130,4 +159,6 @@ install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_full_c.py
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_full_c_timed.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_linked_list.py
+      DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/tracing_full_c_perf.py
       DESTINATION ${CMAKE_INSTALL_BINDIR})
