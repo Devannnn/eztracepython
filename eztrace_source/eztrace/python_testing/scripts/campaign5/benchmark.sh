@@ -32,26 +32,26 @@ if [ "$EZTRACEPYTHON_TESTING" == "PYTHON" ]; then
         echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
         exit 1
     fi
-elif [ "$EZTRACEPYTHON_TESTING" == "PYTHON_TRACER" ]; then
+elif [ "$EZTRACEPYTHON_TESTING" == "FULL" ]; then
     unset EZTPY_FUNCTION_FILTER
     if ! { time ./../../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME} ${PYTHON_DIR}/${SCRIPT_NAME}.py; } >/dev/null 2> "$FILE"; then
         echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
         exit 1
     fi
-elif [ "$EZTRACEPYTHON_TESTING" == "C_TRACER" ]; then
+elif [ "$EZTRACEPYTHON_TESTING" == "FULL_IN_C" ]; then
     export EZTRACEPYTHON_TESTING="TRACING_FULL_C"
     unset EZTPY_FUNCTION_FILTER
     if ! { time ./../../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME} ${PYTHON_DIR}/${SCRIPT_NAME}.py; } >/dev/null 2> "$FILE"; then
         echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
         exit 1
     fi
-elif [ "$EZTRACEPYTHON_TESTING" == "PYTHON_TRACER_FILTER" ]; then
+elif [ "$EZTRACEPYTHON_TESTING" == "FULL+FILTER" ]; then
     export EZTPY_FUNCTION_FILTER="$FILE_FUNCTIONS"
     if ! { time ./../../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME} ${PYTHON_DIR}/${SCRIPT_NAME}.py; } >/dev/null 2> "$FILE"; then
         echo "[ERROR] Execution ${SCRIPT_NAME}.py with EZTRACEPYTHON_TESTING = ${EZTRACEPYTHON_TESTING}"
         exit 1
     fi
-elif [ "$EZTRACEPYTHON_TESTING" == "C_TRACER_FILTER" ]; then
+elif [ "$EZTRACEPYTHON_TESTING" == "FULL_IN_C+FILTER" ]; then
     export EZTRACEPYTHON_TESTING="TRACING_FULL_C"
     export EZTPY_FUNCTION_FILTER="$FILE_FUNCTIONS"
     if ! { time ./../../../install/bin/eztrace.preload -t python -o ${OTF2_TRACE_DIR}/${EZTRACEPYTHON_TESTING}_${SCRIPT_NAME} ${PYTHON_DIR}/${SCRIPT_NAME}.py; } >/dev/null 2> "$FILE"; then
