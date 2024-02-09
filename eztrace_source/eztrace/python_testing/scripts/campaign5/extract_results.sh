@@ -49,6 +49,7 @@ free_list_overhead=$(grep "free_list" "$FILE" | awk '{print $2}')
 
 ## RETRIEVE PYTHON TIMERS
 c_part_total=$(grep "exec_timer" "$FILE" | awk '{print $2}')
+c_part_total=$(echo "$c_part_total - $vanilla_time" | bc)
 
 ## COMPUTE USEFUL DATA
 eztrace_part=$(echo "$eztrace_python_enter + $eztrace_python_leave" | bc)
@@ -60,7 +61,7 @@ remaining_c=$(echo "$c_part_total + $tracer_time - $total_c_timers - $timer_over
 if [ $(echo "$remaining_c < 0" | bc) -eq 1 ]; then
     remaining_c=0
 fi
-python_overhead=$(echo "$execution_time - $c_part_total" | bc)
+python_overhead=$(echo "$execution_time - $c_part_total  - $vanilla_time" | bc)
 
 # SAVE DATA
 {
