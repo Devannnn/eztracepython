@@ -35,13 +35,19 @@ Benchmark artifacts are archived under `archive/results/`.
 
 | Campaign    | Goal                                                                                       | Folder                                                 |
 | ----------- | ------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `campaign1` | Baseline comparison across Python, instrumentation, filtering, and full tracing modes.     | [archive/results/campaign1](archive/results/campaign1) |
-| `campaign2` | Compare full tracing with Python-side filtering and C-side filtering strategies.           | [archive/results/campaign2](archive/results/campaign2) |
-| `campaign3` | Measure low-level Python tracing overhead versus plain Python execution.                   | [archive/results/campaign3](archive/results/campaign3) |
-| `campaign4` | Evaluate timer-based Python function filtering impact on performance.                      | [archive/results/campaign4](archive/results/campaign4) |
-| `campaign5` | Compare full C tracing and timer-based full C tracing modes.                               | [archive/results/campaign5](archive/results/campaign5) |
-| `campaign6` | End-to-end comparison of full tracing variants with and without filtering in Python and C. | [archive/results/campaign6](archive/results/campaign6) |
+| `campaign1` | Establish a baseline and identify the main overhead sources (instrumentation, filtering, and C-side recording). | [archive/results/campaign1](archive/results/campaign1) |
+| `campaign2` | Evaluate the new filtering design and compare Python-side filtering with C-side filtering. | [archive/results/campaign2](archive/results/campaign2) |
+| `campaign3` | Break down tracing overhead to isolate costly parts across Python code, Python-to-C calls, and C internals. | [archive/results/campaign3](archive/results/campaign3) |
+| `campaign4` | Optimize function lookup by replacing the linked-list search with a hash table implementation. | [archive/results/campaign4](archive/results/campaign4) |
+| `campaign5` | Reimplement the tracer in C (via CPython tracing APIs) to reduce Python tracer and Python-to-C transition costs. | [archive/results/campaign5](archive/results/campaign5) |
+| `campaign6` | Provide a final end-to-end comparison of Python tracer vs C tracer, with and without filtering. | [archive/results/campaign6](archive/results/campaign6) |
 
+
+## Upstream Integration
+
+The Python tracing module developed in this project is integrated in the upstream EZTrace repository:
+
+- [Upstream file: `src/modules/python/eztrace_python.c`](https://gitlab.com/eztrace/eztrace/-/blob/master/src/modules/python/eztrace_python.c?ref_type=heads)
 
 ## Credits
 
